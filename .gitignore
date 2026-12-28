@@ -1,24 +1,21 @@
-# Gradle
-.gradle/
-build/
-*/build/
-
-# Local configuration
-local.properties
-
-# IntelliJ / Android Studio
-.idea/
 *.iml
-
-# Keystore files
-*.jks
-*.keystore
-
-# NDK / native build
-.externalNativeBuild/
-
-# Captures
-captures/
-
-# Log
-*.log
+*.pbxuser
+*.perspective
+*.perspectivev3
+*.swp
+*~.nib
+*.hprof
+.DS_Store
+._.DS_Store
+.externalNativeBuild
+.gradle
+.idea
+.secret
+build
+local.properties
+node_modules
+*xcuserdata*
+*.sketch
+crowdin.yml
+kotlin-js-store
+.kotlin
