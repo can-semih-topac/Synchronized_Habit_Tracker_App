@@ -226,10 +226,11 @@
     <string name="willpower_with_score">İrade puanı %1$d</string>
     <string name="willpower_explanation">Bu puan bütün alışkanlıklarından hesaplanır, elle değiştirilemez.\n\n• Önemli alışkanlıklar ve uzun seriler daha değerlidir.\n• Alışkanlıklarının çoğunu ya da hepsini yaptığın günler ek puan kazandırır.\n• Bozulan seri puan düşürür; seri ne kadar uzunsa kayıp o kadar büyüktür.\n• Askıya alınan alışkanlık, devam ettirene kadar puanı etkilemez.\n\n“Tümü”, başarısı en az %80 olan günlerin sayısıdır. Seriler de bu günlerden oluşur.</string>
     <string name="importance">Önem derecesi</string>
-    <string name="importance_change_title">Hangi günler değişsin?</string>
-    <string name="importance_change_message">Yeni önem derecesi bugünden itibaren ya da alışkanlığın tüm geçmişinde geçerli olabilir.</string>
-    <string name="importance_from_today">Bugünden itibaren</string>
-    <string name="importance_all_history">Tüm geçmiş</string>
+    <string name="importance_start_title">“%1$s” ne zamandan geçerli olsun?</string>
+    <string name="importance_from_now">şu andan itibaren</string>
+    <string name="importance_from_beginning">en baştan</string>
+    <string name="importance_from_now_description">Şu andan itibaren\nGeçmiş günler eski önemiyle kalır.</string>
+    <string name="importance_from_beginning_description">En baştan\nTüm geçmiş, yeni öneme göre yeniden hesaplanır.</string>
     <string name="pause_habit">Askıya al</string>
     <string name="resume_habit">Devam ettir</string>
     <string name="pause_until_resumed">Ben devam ettirene kadar</string>

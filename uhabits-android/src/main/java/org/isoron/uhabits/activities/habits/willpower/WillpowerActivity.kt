@@ -34,6 +34,7 @@ import org.isoron.uhabits.databinding.WillpowerActivityBinding
 import org.isoron.uhabits.utils.applyBottomInset
 import org.isoron.uhabits.utils.applyRootViewInsets
 import org.isoron.uhabits.utils.applyToolbarInsets
+import org.isoron.uhabits.utils.closeIfNotRoot
 import org.isoron.uhabits.utils.setupToolbar
 
 /** Charts of the overall score. Nothing can be edited here, because everything is computed. */
@@ -70,10 +71,7 @@ class WillpowerActivity : AppCompatActivity(), CommandRunner.Listener, ScoreCard
         )
     }
 
-    override fun onSupportNavigateUp(): Boolean {
-        finish()
-        return true
-    }
+    override fun onSupportNavigateUp(): Boolean = closeIfNotRoot() || super.onSupportNavigateUp()
 
     override fun onResume() {
         super.onResume()

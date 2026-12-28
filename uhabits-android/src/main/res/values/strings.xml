@@ -246,10 +246,11 @@
     <string name="willpower_with_score">Willpower %1$d</string>
     <string name="willpower_explanation">This score is computed from all your habits, and cannot be edited.\n\n• Important habits and long streaks count more.\n• Days when you complete most or all of your habits earn a bonus.\n• Breaking a streak costs points: the longer the streak, the higher the cost.\n• Paused habits have no effect until you resume them.\n\nTotal is the number of days with at least 80% success. Streaks are made of these days.</string>
     <string name="importance">Importance</string>
-    <string name="importance_change_title">Which days should change?</string>
-    <string name="importance_change_message">The new importance can apply from today, or to the whole history of the habit.</string>
-    <string name="importance_from_today">From today</string>
-    <string name="importance_all_history">Whole history</string>
+    <string name="importance_start_title">When should “%1$s” apply?</string>
+    <string name="importance_from_now">from now on</string>
+    <string name="importance_from_beginning">from the beginning</string>
+    <string name="importance_from_now_description">From now on\nPast days keep their old importance.</string>
+    <string name="importance_from_beginning_description">From the beginning\nAll past days are recalculated with the new importance.</string>
     <string name="pause_habit">Pause</string>
     <string name="resume_habit">Resume</string>
     <string name="pause_until_resumed">Until I resume it</string>

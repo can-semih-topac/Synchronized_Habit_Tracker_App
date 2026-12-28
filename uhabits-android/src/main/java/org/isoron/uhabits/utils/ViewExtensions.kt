@@ -137,6 +137,16 @@ fun Activity.showSendFileScreen(archiveFilename: String) {
     )
 }
 
+/**
+ * Returns to the previous screen when the back arrow of the toolbar is pressed. Returns false if
+ * there is none (for example, when the screen was opened by a widget).
+ */
+fun Activity.closeIfNotRoot(): Boolean {
+    if (isTaskRoot) return false
+    finish()
+    return true
+}
+
 fun Activity.startActivitySafely(intent: Intent) {
     try {
         startActivity(intent)

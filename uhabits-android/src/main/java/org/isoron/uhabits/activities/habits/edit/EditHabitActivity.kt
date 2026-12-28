@@ -57,6 +57,7 @@ import org.isoron.uhabits.databinding.ActivityEditHabitBinding
 import org.isoron.uhabits.utils.applyBottomInset
 import org.isoron.uhabits.utils.applyRootViewInsets
 import org.isoron.uhabits.utils.applyToolbarInsets
+import org.isoron.uhabits.utils.closeIfNotRoot
 import org.isoron.uhabits.utils.dismissCurrentAndShow
 import org.isoron.uhabits.utils.formatTime
 import org.isoron.uhabits.utils.toFormattedString
@@ -70,6 +71,8 @@ fun formatFrequency(freqNum: Int, freqDen: Int, resources: Resources) = when {
     freqDen == 7 -> resources.getString(R.string.x_times_per_week, freqNum)
     else -> resources.getString(R.string.x_times_per_y_days, freqNum, freqDen)
 }
+
+enum class ImportanceStart { UNCHANGED, NOW, BEGINNING }
 
 class EditHabitActivity : AppCompatActivity() {
 
@@ -89,6 +92,7 @@ class EditHabitActivity : AppCompatActivity() {
     var reminderDays: WeekdayList = WeekdayList.EVERY_DAY
     var targetType = NumericalHabitType.AT_LEAST
     var importance = Importance.DEFAULT
+    var importanceStart = ImportanceStart.UNCHANGED
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
@@ -138,6 +142,7 @@ class EditHabitActivity : AppCompatActivity() {
             reminderMin = state.getInt("reminderMin")
             reminderDays = WeekdayList(state.getInt("reminderDays"))
             importance = state.getInt("importance", importance)
+            importanceStart = ImportanceStart.entries[state.getInt("importanceStart")]
         }
 
         updateColors()
@@ -222,8 +227,7 @@ class EditHabitActivity : AppCompatActivity() {
             AlertDialog.Builder(this)
                 .setTitle(R.string.importance)
                 .setItems(R.array.importance_levels) { _, which ->
-                    importance = which + Importance.MIN
-                    populateImportance()
+                    onImportancePicked(which + Importance.MIN)
                 }
                 .create()
                 .dismissCurrentAndShow()
@@ -270,7 +274,7 @@ class EditHabitActivity : AppCompatActivity() {
         }
 
         binding.buttonSave.setOnClickListener {
-            if (validate()) chooseImportanceStart { save(it) }
+            if (validate()) save()
         }
 
         for (fragment in supportFragmentManager.fragments) {
@@ -278,34 +282,54 @@ class EditHabitActivity : AppCompatActivity() {
         }
     }
 
-    /**
-     * The first importance chosen for a habit applies to its whole history. For later changes, asks
-     * whether the past should also change.
-     */
-    private fun chooseImportanceStart(onChosen: (Importance) -> Unit) {
+    override fun onSupportNavigateUp(): Boolean = closeIfNotRoot() || super.onSupportNavigateUp()
+
+    private fun getSavedImportance(): Importance {
         val habitList = (application as HabitsApplication).component.habitList
-        val current = habitList.getById(habitId)?.extras?.importance ?: Importance()
-        val today = getToday()
-        when {
-            importance == current.on(today) -> onChosen(current)
-            !current.isChosen -> onChosen(current.withValueForAllTime(importance))
-            else -> {
-                AlertDialog.Builder(this)
-                    .setTitle(R.string.importance_change_title)
-                    .setMessage(R.string.importance_change_message)
-                    .setPositiveButton(R.string.importance_from_today) { _, _ ->
-                        onChosen(current.withValueFrom(today, importance))
-                    }
-                    .setNegativeButton(R.string.importance_all_history) { _, _ ->
-                        onChosen(current.withValueForAllTime(importance))
-                    }
-                    .create()
-                    .dismissCurrentAndShow()
+        return habitList.getById(habitId)?.extras?.importance ?: Importance()
+    }
+
+    /** Asks from when the importance applies, unless the habit has no past to be affected. */
+    private fun onImportancePicked(value: Int) {
+        val saved = getSavedImportance()
+        val habit = (application as HabitsApplication).component.habitList.getById(habitId)
+        val hasHistory = habit != null && habit.originalEntries.getKnown().isNotEmpty()
+        val isUnchanged = value == saved.on(getToday()) && saved.changes.size <= 1
+        if (!hasHistory || isUnchanged) {
+            setImportance(value, if (isUnchanged) ImportanceStart.UNCHANGED else ImportanceStart.BEGINNING)
+            return
+        }
+        val levels = resources.getStringArray(R.array.importance_levels)
+        val options = arrayOf(
+            getString(R.string.importance_from_now_description),
+            getString(R.string.importance_from_beginning_description)
+        )
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.importance_start_title, levels[value - Importance.MIN]))
+            .setItems(options) { _, which ->
+                setImportance(value, if (which == 0) ImportanceStart.NOW else ImportanceStart.BEGINNING)
             }
+            .setNegativeButton(android.R.string.cancel, null)
+            .create()
+            .dismissCurrentAndShow()
+    }
+
+    private fun setImportance(value: Int, start: ImportanceStart) {
+        importance = value
+        importanceStart = start
+        populateImportance()
+    }
+
+    private fun getNewImportance(): Importance {
+        val saved = getSavedImportance()
+        return when (importanceStart) {
+            ImportanceStart.UNCHANGED -> saved
+            ImportanceStart.NOW -> saved.withValueFrom(getToday(), importance)
+            ImportanceStart.BEGINNING -> saved.withValueForAllTime(importance)
         }
     }
 
-    private fun save(newImportance: Importance) {
+    private fun save() {
         val component = (application as HabitsApplication).component
         val habit = component.modelFactory.buildHabit()
 
@@ -333,7 +357,7 @@ class EditHabitActivity : AppCompatActivity() {
             habit.unit = binding.unitInput.text.trim().toString()
         }
         habit.type = habitType
-        habit.extras = habit.extras.copy(importance = newImportance)
+        habit.extras = habit.extras.copy(importance = getNewImportance())
 
         val command = if (habitId >= 0) {
             EditHabitCommand(
@@ -394,7 +418,15 @@ class EditHabitActivity : AppCompatActivity() {
 
     private fun populateImportance() {
         val levels = resources.getStringArray(R.array.importance_levels)
-        binding.importancePicker.text = levels[importance - Importance.MIN]
+        val level = levels[importance - Importance.MIN]
+        val start = when (importanceStart) {
+            ImportanceStart.UNCHANGED -> null
+            ImportanceStart.NOW -> getString(R.string.importance_from_now)
+            // New habits have no past, so there is nothing to explain
+            ImportanceStart.BEGINNING ->
+                if (habitId >= 0) getString(R.string.importance_from_beginning) else null
+        }
+        binding.importancePicker.text = if (start == null) level else "$level ($start)"
     }
 
     private fun populateTargetType() {
@@ -431,6 +463,7 @@ class EditHabitActivity : AppCompatActivity() {
             putInt("reminderMin", reminderMin)
             putInt("reminderDays", reminderDays.toInteger())
             putInt("importance", importance)
+            putInt("importanceStart", importanceStart.ordinal)
         }
     }
 }
