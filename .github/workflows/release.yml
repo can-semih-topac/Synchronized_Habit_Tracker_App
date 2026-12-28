@@ -1,6 +1,5 @@
-# Builds the signed APK and publishes it as a release when a tag such as v0.3.1 is pushed,
-# or when a release with such a tag is published on the website.
-# The app finds new versions in these releases.
+# Publishes a new version of the app: when versionName changes on the branch below, this tests the
+# app, builds the signed APK and creates the release. The app finds new versions in these releases.
 #
 # Needs two repository secrets:
 #   SIGNING_KEY       the signing key (.jks), encoded in base64
@@ -9,17 +8,23 @@ name: Release
 
 on:
   push:
-    tags: ["v*"]
+    branches: [claude/aliskanlik-plus]
+    paths:
+      - uhabits-android/build.gradle.kts
+      - .github/workflows/release.yml
 
 permissions:
   contents: write
+
+concurrency: release
 
 jobs:
   release:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      TAG: ${{ github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
       APK: uhabits-android/build/outputs/apk/release/uhabits-android-release.apk
       CERTIFICATE: 9fa0d590b42259f6f58c137fea4c53028de4897d
     steps:
@@ -27,15 +32,30 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Check whether this version is new
+        id: version
+        run: |
+          version=$(sed -n 's/^ *versionName = "\(.*\)"$/\1/p' uhabits-android/build.gradle.kts)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          releases=$(gh release list --limit 1000 --json tagName --jq '.[].tagName')
+          if grep -qxF "v$version" <<< "$releases"; then
+            echo "Version $version has already been released"
+          else
+            echo "new=$version" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        if: steps.version.outputs.new
         with:
           distribution: temurin
           java-version: 17
 
-      - name: Check the version
-        run: grep -qF "versionName = \"${TAG#v}\"" uhabits-android/build.gradle.kts
+      - name: Test
+        if: steps.version.outputs.new
+        run: ./gradlew --no-daemon --console=plain :uhabits-core:jvmTest :uhabits-android:testDebugUnitTest
 
       - name: Build
+        if: steps.version.outputs.new
         env:
           SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
           LOOP_KEY_ALIAS: aliskanlikplus
@@ -49,22 +69,16 @@ jobs:
 
       # An APK signed with another key could not be installed over the existing app
       - name: Check the signature
+        if: steps.version.outputs.new
         run: |
           tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           "$tools/apksigner" verify --print-certs "$APK" | grep -q "SHA-1 digest: $CERTIFICATE"
 
       - name: Publish
+        if: steps.version.outputs.new
         env:
-          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.new }}
         run: |
-          file="Aliskanlik-Plus-${TAG#v}.apk"
+          file="Aliskanlik-Plus-$VERSION.apk"
           cp "$APK" "$file"
-          export GH_REPO="$GITHUB_REPOSITORY"
-          if gh release view "$TAG" --json assets --jq '.assets[].name' 2> /dev/null | grep -qxF "$file"; then
-            echo "The release already has the APK"
-          elif gh release view "$TAG" > /dev/null 2>&1; then
-            # The tag was created by publishing a release on the website, without a file
-            gh release upload "$TAG" "$file"
-          else
-            gh release create "$TAG" "$file" --verify-tag --title "Alışkanlık+ ${TAG#v}" --generate-notes
-          fi
+          gh release create "v$VERSION" "$file" --target "$GITHUB_SHA" --title "Alışkanlık+ $VERSION" --generate-notes
