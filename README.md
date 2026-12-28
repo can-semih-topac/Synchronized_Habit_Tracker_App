@@ -1,3 +1,9 @@
+# Alışkanlık+
+
+[Loop Habit Tracker](https://github.com/iSoron/uhabits) tabanlı, GPLv3 lisanslı kişisel bir alışkanlık uygulaması. Loop'un `dev` dalındaki `82c1ff28` sürümünden türetildi. Loop'un özgün README dosyası aşağıdadır.
+
+---
+
 <h1 align="center">Loop Habit Tracker</h1>
 <p align="center">
   <a href="https://github.com/iSoron/uhabits/releases/latest">

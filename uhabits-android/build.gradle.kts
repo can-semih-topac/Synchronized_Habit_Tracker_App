@@ -51,11 +51,11 @@ android {
     }
 
     defaultConfig {
-        versionCode = 20302
-        versionName = "2.3.2"
+        versionCode = 1
+        versionName = "0.1.0"
         minSdk = 28
         targetSdk = 36
-        applicationId = "org.isoron.uhabits"
+        applicationId = "com.cantopac.aliskanlikplus"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
