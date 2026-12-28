@@ -1,0 +1,61 @@
+# Builds the signed APK and publishes it as a release when a tag such as v0.3.1 is pushed.
+# The app finds new versions in these releases.
+#
+# Needs two repository secrets:
+#   SIGNING_KEY       the signing key (.jks), encoded in base64
+#   SIGNING_PASSWORD  the password of the key
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      TAG: ${{ github.ref_name }}
+      APK: uhabits-android/build/outputs/apk/release/uhabits-android-release.apk
+      CERTIFICATE: 9fa0d590b42259f6f58c137fea4c53028de4897d
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Check the version
+        run: grep -qF "versionName = \"${TAG#v}\"" uhabits-android/build.gradle.kts
+
+      - name: Build
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          LOOP_KEY_ALIAS: aliskanlikplus
+          LOOP_KEY_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+          LOOP_STORE_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+          LOOP_KEY_STORE: ${{ runner.temp }}/release.jks
+        run: |
+          trap 'rm -f "$LOOP_KEY_STORE"' EXIT
+          base64 --decode --ignore-garbage <<< "$SIGNING_KEY" > "$LOOP_KEY_STORE"
+          ./gradlew --no-daemon --console=plain :uhabits-android:assembleRelease
+
+      # An APK signed with another key could not be installed over the existing app
+      - name: Check the signature
+        run: |
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$tools/apksigner" verify --print-certs "$APK" | grep -q "SHA-1 digest: $CERTIFICATE"
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          file="Aliskanlik-Plus-${TAG#v}.apk"
+          cp "$APK" "$file"
+          gh release create "$TAG" "$file" --repo "$GITHUB_REPOSITORY" --verify-tag --title "Alışkanlık+ ${TAG#v}" --generate-notes
