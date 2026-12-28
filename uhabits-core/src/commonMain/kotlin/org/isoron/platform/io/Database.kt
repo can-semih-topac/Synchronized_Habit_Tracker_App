@@ -77,6 +77,23 @@ fun Database.commit() {
     run("COMMIT")
 }
 
+fun Database.rollback() {
+    run("ROLLBACK")
+}
+
+/** Runs the block in a transaction, which is undone if the block throws an exception. */
+inline fun <T> Database.transaction(block: () -> T): T {
+    begin()
+    val result = try {
+        block()
+    } catch (e: Throwable) {
+        rollback()
+        throw e
+    }
+    commit()
+    return result
+}
+
 inline fun Database.query(
     sql: String,
     vararg params: String,
