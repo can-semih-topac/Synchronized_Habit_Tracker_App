@@ -27,6 +27,7 @@ import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
 import android.graphics.RectF
 import android.util.AttributeSet
+import android.view.MotionEvent
 import org.isoron.platform.time.JavaLocalDateFormatter
 import org.isoron.platform.time.LocalDate
 import org.isoron.platform.time.getToday
@@ -40,6 +41,7 @@ import java.util.Locale
 import java.util.Random
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.roundToInt
 
 class ScoreChart : ScrollableChart {
     private var pGrid: Paint? = null
@@ -56,6 +58,8 @@ class ScoreChart : ScrollableChart {
     private var nColumns = 0
     private var textColor = 0
     private var gridColor = 0
+    private var bubbleColor = 0
+    private var bubbleTextColor = 0
     private var scores: List<Score>? = null
     private var primaryColor = 0
 
@@ -68,6 +72,13 @@ class ScoreChart : ScrollableChart {
     private var skipYear = 0
     private var previousYearText: String? = null
     private var previousMonthText: String? = null
+
+    /** Point touched by the user. Its value stays visible until another place is touched. */
+    private var touchedDate: LocalDate? = null
+
+    /** Point under a stylus or mouse. Its value is visible only while the pointer is near. */
+    private var hoveredDate: LocalDate? = null
+    private val pBubble = Paint(Paint.ANTI_ALIAS_FLAG)
 
     constructor(context: Context?) : super(context) {
         init()
@@ -110,6 +121,31 @@ class ScoreChart : ScrollableChart {
     fun setScores(scores: List<Score>) {
         this.scores = scores
         postInvalidate()
+    }
+
+    override fun onSingleTapUp(e: MotionEvent): Boolean {
+        val date = dateAt(e.x, e.y)
+        touchedDate = if (date == touchedDate) null else date
+        invalidate()
+        return true
+    }
+
+    override fun onHoverEvent(event: MotionEvent): Boolean {
+        val date = when (event.actionMasked) {
+            MotionEvent.ACTION_HOVER_EXIT -> null
+            else -> dateAt(event.x, event.y)
+        }
+        if (date != hoveredDate) {
+            hoveredDate = date
+            invalidate()
+        }
+        return true
+    }
+
+    private fun dateAt(x: Float, y: Float): LocalDate? {
+        if (nColumns == 0 || y > internalPaddingTop + columnHeight) return null
+        val column = (x / columnWidth).toInt().coerceIn(0, nColumns - 1)
+        return scores?.getOrNull(nColumns - column - 1 + dataOffset)?.date
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -156,6 +192,7 @@ class ScoreChart : ScrollableChart {
             drawFooter(activeCanvas, rect, date)
         }
         if (activeCanvas !== canvas) canvas.drawBitmap(internalDrawingCache!!, 0f, 0f, null)
+        drawSelection(canvas)
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
@@ -271,6 +308,60 @@ class ScoreChart : ScrollableChart {
         )
     }
 
+    /** Emphasizes the selected point, and writes its value and date in a bubble next to it. */
+    private fun drawSelection(canvas: Canvas) {
+        val date = hoveredDate ?: touchedDate ?: return
+        val offset = scores!!.indexOfFirst { it.date == date }
+        val column = nColumns - 1 - (offset - dataOffset)
+        if (offset < 0 || column !in 0 until nColumns) return
+        val value = scores!![offset].value
+        val x = (column + 0.5f) * columnWidth
+        val y = internalPaddingTop + columnHeight * (1 - value.toFloat())
+        val radius = baseSize * 0.3f
+        pBubble.color = primaryColor
+        canvas.drawCircle(x, y, radius, pBubble)
+
+        val valueText = String.format("%d%%", (value * 100).roundToInt())
+        val dateText = describe(date)
+        val valueSize = getDimension(context, R.dimen.regularTextSize)
+        val dateSize = getDimension(context, R.dimen.smallTextSize)
+        val padding = dpToPixels(context, 8f)
+        pBubble.textAlign = Paint.Align.CENTER
+        pBubble.textSize = valueSize
+        pBubble.isFakeBoldText = true
+        var bubbleWidth = pBubble.measureText(valueText)
+        pBubble.textSize = dateSize
+        pBubble.isFakeBoldText = false
+        bubbleWidth = max(bubbleWidth, pBubble.measureText(dateText)) + 2 * padding
+        val bubbleHeight = (valueSize + dateSize) * 1.2f + padding
+
+        // Stay above the point where possible, and always inside the chart
+        val left = (x - bubbleWidth / 2).coerceIn(0f, max(0f, width - bubbleWidth))
+        var top = y - radius - padding / 2 - bubbleHeight
+        if (top < 0) top = y + radius + padding / 2
+        val corner = dpToPixels(context, 8f)
+        pBubble.color = bubbleColor
+        canvas.drawRoundRect(left, top, left + bubbleWidth, top + bubbleHeight, corner, corner, pBubble)
+        pBubble.color = bubbleTextColor
+        val center = left + bubbleWidth / 2
+        val valueBaseline = top + padding / 2 + valueSize
+        pBubble.textSize = valueSize
+        pBubble.isFakeBoldText = true
+        canvas.drawText(valueText, center, valueBaseline, pBubble)
+        pBubble.textSize = dateSize
+        pBubble.isFakeBoldText = false
+        canvas.drawText(dateText, center, valueBaseline + dateSize * 1.25f, pBubble)
+    }
+
+    private fun describe(date: LocalDate): String {
+        val month = dateFormatter?.shortMonthName(date)
+        return when {
+            bucketSize >= 365 -> "${date.year}"
+            bucketSize >= 28 -> "$month ${date.year}"
+            else -> "${date.day} $month ${date.year}"
+        }
+    }
+
     private fun drawMarker(canvas: Canvas?, rect: RectF?) {
         rect!!.inset(baseSize * 0.225f, baseSize * 0.225f)
         setModeOrColor(pGraph, XFERMODE_CLEAR, internalBackgroundColor)
@@ -327,6 +418,8 @@ class ScoreChart : ScrollableChart {
         primaryColor = Color.BLACK
         textColor = res.getColor(R.attr.contrast60)
         gridColor = res.getColor(R.attr.contrast20)
+        bubbleColor = res.getColor(R.attr.contrast80)
+        bubbleTextColor = res.getColor(R.attr.contrast0)
         internalBackgroundColor = res.getColor(R.attr.cardBgColor)
     }
 
