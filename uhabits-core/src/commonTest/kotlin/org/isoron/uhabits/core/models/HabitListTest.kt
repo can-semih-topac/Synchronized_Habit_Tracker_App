@@ -251,6 +251,22 @@ class HabitListTest : BaseUnitTest() {
     }
 
     @Test
+    fun testOrder_byImportance() {
+        val list = modelFactory.buildHabitList()
+        for ((name, importance) in listOf("A" to 3, "B" to 5, "C" to 1, "D" to 5)) {
+            val habit = fixtures.createEmptyHabit()
+            habit.name = name
+            habit.extras = habit.extras.copy(importance = Importance().withValueForAllTime(importance))
+            list.add(habit)
+        }
+        list.secondaryOrder = HabitList.Order.BY_NAME_ASC
+        list.primaryOrder = HabitList.Order.BY_IMPORTANCE_DESC
+        assertEquals("BDAC", list.joinToString("") { it.name })
+        list.primaryOrder = HabitList.Order.BY_IMPORTANCE_ASC
+        assertEquals("CABD", list.joinToString("") { it.name })
+    }
+
+    @Test
     fun testOrder_inherit() {
         habitList.primaryOrder = HabitList.Order.BY_COLOR_ASC
         val filteredList = habitList.getFiltered(

@@ -90,4 +90,9 @@
 
     <color name="ic_launcher_background">#0D47A1</color>
     <color name="color_background">@color/grey_200</color>
+    <!-- Shown over the toolbar, which is dark in all themes -->
+    <color name="sync_up_to_date">#81C784</color>
+    <color name="sync_syncing">#FFD54F</color>
+    <color name="sync_offline">#BDBDBD</color>
+    <color name="sync_failed">#EF9A9A</color>
 </resources>

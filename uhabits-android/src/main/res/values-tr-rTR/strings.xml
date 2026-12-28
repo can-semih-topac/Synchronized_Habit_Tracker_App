@@ -164,6 +164,7 @@
     <string name="by_name">Ada göre</string>
     <string name="by_color">Renge göre</string>
     <string name="by_score">Puana göre</string>
+    <string name="by_importance">Önem derecesine göre</string>
     <string name="by_status">Duruma göre</string>
     <string name="export">Dışarı aktar</string>
     <string name="long_press_to_edit">Değeri değiştirmek için basılı tut</string>
@@ -226,11 +227,14 @@
     <string name="willpower_with_score">İrade puanı %1$d</string>
     <string name="willpower_explanation">Bu puan bütün alışkanlıklarından hesaplanır, elle değiştirilemez.\n\n• Önemli alışkanlıklar ve uzun seriler daha değerlidir.\n• Alışkanlıklarının çoğunu ya da hepsini yaptığın günler ek puan kazandırır.\n• Bozulan seri puan düşürür; seri ne kadar uzunsa kayıp o kadar büyüktür.\n• Askıya alınan alışkanlık, devam ettirene kadar puanı etkilemez.\n\n“Tümü”, başarısı en az %80 olan günlerin sayısıdır. Seriler de bu günlerden oluşur.</string>
     <string name="importance">Önem derecesi</string>
+    <string name="importance_with_level">Önem %1$d</string>
     <string name="importance_start_title">“%1$s” ne zamandan geçerli olsun?</string>
     <string name="importance_from_now">şu andan itibaren</string>
     <string name="importance_from_beginning">en baştan</string>
-    <string name="importance_from_now_description">Şu andan itibaren\nGeçmiş günler eski önemiyle kalır.</string>
-    <string name="importance_from_beginning_description">En baştan\nTüm geçmiş, yeni öneme göre yeniden hesaplanır.</string>
+    <string name="importance_start_now">Şu andan itibaren</string>
+    <string name="importance_from_now_description">Geçmiş günler eski önemiyle kalır.</string>
+    <string name="importance_start_beginning">En baştan</string>
+    <string name="importance_from_beginning_description">Tüm geçmiş, yeni öneme göre yeniden hesaplanır.</string>
     <string name="pause_habit">Askıya al</string>
     <string name="resume_habit">Devam ettir</string>
     <string name="pause_until_resumed">Ben devam ettirene kadar</string>
@@ -256,9 +260,10 @@
     <string name="sync_introduction">Alışkanlıklarını bütün cihazlarında aynı tutar. Verilerin Google Drive’ında yalnızca bu uygulamanın okuyabildiği gizli bir klasörde saklanır.\n\nHer cihazda aynı Google hesabını seç. Bir şey değişmeden önce bu cihazın yedeği alınır.\n\nSenkronizasyon şu an herkese açık değil. Kullanmak istersen geliştiriciyle iletişime geçebilirsin.</string>
     <string name="sync_connect">Google ile giriş yap</string>
     <string name="sync_now">Şimdi eşitle</string>
-    <string name="sync_turn_off">Kapat</string>
+    <string name="sync_turn_off">Eşitlemeyi kapat</string>
     <string name="sync_turn_off_question">Senkronizasyon kapatılsın mı?</string>
     <string name="sync_turn_off_explanation">Hiçbir şey silinmez. Yeniden açana kadar bu cihaz değişiklik göndermez ve almaz.</string>
+    <string name="sync_last_time_now">Son eşitleme: az önce</string>
     <string name="sync_last_time">Son eşitleme: %1$s</string>
     <string name="sync_matches_title">Bu alışkanlıklar iki cihazda da var. Birleştirilsin mi?</string>
     <string name="sync_continue">Devam et</string>
@@ -271,6 +276,12 @@
     <string name="sync_not_public_title">Giriş yapılmadı</string>
     <string name="sync_not_public">Senkronizasyon şu an herkese açık değil. Kullanmak istersen geliştiriciyle iletişime geçebilirsin.</string>
     <string name="sync_contact">Geliştiriciye yaz</string>
+    <string name="app_lock_category">Güvenlik</string>
+    <string name="app_lock">Uygulama kilidi</string>
+    <string name="app_lock_description">Uygulama açılırken parmak izi, yüz ya da ekran kilidini ister. Cihazda ekran kilidi kurulu olmalıdır.</string>
+    <string name="app_lock_prompt">Alışkanlık+ kilidini aç</string>
+    <string name="app_lock_locked">Alışkanlık+ kilitli</string>
+    <string name="app_lock_unlock">Kilidi aç</string>
     <string-array name="importance_levels">
         <item>1 – Çok düşük</item>
         <item>2 – Düşük</item>

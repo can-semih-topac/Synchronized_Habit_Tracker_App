@@ -101,6 +101,7 @@ class ListHabitsMenu(
         val sortColor = menu.findItem(R.id.actionSortColor)
         val sortScore = menu.findItem(R.id.actionSortScore)
         val sortStatus = menu.findItem(R.id.actionSortStatus)
+        val sortImportance = menu.findItem(R.id.actionSortImportance)
         val arrowUp = styledResources.getDrawable(R.attr.iconArrowUp)
         val arrowDown = styledResources.getDrawable(R.attr.iconArrowDown)
         when (preferences.defaultPrimaryOrder) {
@@ -112,6 +113,8 @@ class ListHabitsMenu(
             HabitList.Order.BY_SCORE_DESC -> sortScore.icon = arrowUp
             HabitList.Order.BY_STATUS_ASC -> sortStatus.icon = arrowDown
             HabitList.Order.BY_STATUS_DESC -> sortStatus.icon = arrowUp
+            HabitList.Order.BY_IMPORTANCE_ASC -> sortImportance.icon = arrowUp
+            HabitList.Order.BY_IMPORTANCE_DESC -> sortImportance.icon = arrowDown
             HabitList.Order.BY_POSITION -> sortManual.icon = arrowUp
         }
     }
@@ -177,6 +180,11 @@ class ListHabitsMenu(
 
             R.id.actionSortStatus -> {
                 behavior.onSortByStatus()
+                return true
+            }
+
+            R.id.actionSortImportance -> {
+                behavior.onSortByImportance()
                 return true
             }
 

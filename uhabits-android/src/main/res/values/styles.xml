@@ -65,6 +65,9 @@
         <item name="android:textColorAlertDialogListItem">@color/grey_800</item>
         <item name="singleLineTitle">false</item>
         <item name="dialogFormLabelColor">@color/white</item>
+        <item name="alertDialogTheme">@style/AppAlertDialog</item>
+        <item name="dialogSurfaceColor">@color/white</item>
+        <item name="choiceColor">#F1F3F6</item>
     </style>
 
     <style name="AppBaseThemeDark" parent="@style/Theme.MaterialComponents.NoActionBar">
@@ -108,11 +111,12 @@
         <item name="widgetShadowAlpha">0.25</item>
         <item name="windowActionModeOverlay">true</item>
         <item name="windowBackgroundColor">@color/grey_900</item>
-        <item name="buttonBarNegativeButtonStyle">@style/DialogButtonStyle</item>
-        <item name="buttonBarPositiveButtonStyle">@style/DialogButtonStyle</item>
         <item name="android:textColorAlertDialogListItem">@color/grey_100</item>
         <item name="singleLineTitle">false</item>
         <item name="dialogFormLabelColor">@color/grey_800</item>
+        <item name="alertDialogTheme">@style/AppAlertDialog</item>
+        <item name="dialogSurfaceColor">#262729</item>
+        <item name="choiceColor">#34363A</item>
     </style>
 
     <style name="AppBaseThemeDark.PureBlack">
@@ -135,6 +139,8 @@
         <item name="windowBackgroundColor">@color/black</item>
         <item name="preferenceTheme">@style/PreferenceThemeOverlay.v14.Material.PureBlack</item>
         <item name="dialogFormLabelColor">@color/grey_800</item>
+        <item name="dialogSurfaceColor">#1B1C1E</item>
+        <item name="choiceColor">#2A2C2F</item>
     </style>
 
     <style name="BaseDialog" parent="Theme.AppCompat.Light.Dialog">
@@ -176,10 +182,30 @@
     </style>
 
     <style name="DialogButtonStyle" parent="Widget.MaterialComponents.Button.TextButton.Dialog">
-        <item name="android:textSize">@dimen/regularTextSize</item>
-        <item name="android:textColor">@color/grey_100</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">?attr/aboutScreenColor</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:letterSpacing">0</item>
     </style>
 
+    <style name="AppAlertDialog" parent="ThemeOverlay.MaterialComponents.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/dialog_background</item>
+        <item name="android:windowTitleStyle">@style/AppAlertDialogTitle</item>
+        <item name="android:windowMinWidthMajor">60%</item>
+        <item name="android:windowMinWidthMinor">100%</item>
+        <item name="buttonBarNegativeButtonStyle">@style/DialogButtonStyle</item>
+        <item name="buttonBarNeutralButtonStyle">@style/DialogButtonStyle</item>
+        <item name="buttonBarPositiveButtonStyle">@style/DialogButtonStyle</item>
+        <item name="colorControlActivated">?attr/aboutScreenColor</item>
+    </style>
+
+    <style name="AppAlertDialogTitle" parent="RtlOverlay.DialogWindowTitle.AppCompat">
+        <item name="android:textSize">20sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">?attr/contrast100</item>
+        <item name="android:maxLines">3</item>
+        <item name="android:singleLine">false</item>
+    </style>
     <style name="SmallSpinner">
         <item name="android:textColor">?attr/contrast60</item>
         <item name="android:textSize">@dimen/smallTextSize</item>

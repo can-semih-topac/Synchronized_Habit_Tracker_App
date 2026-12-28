@@ -44,6 +44,7 @@ class SubtitleCardView(context: Context, attrs: AttributeSet) : LinearLayout(con
         binding.frequencyIcon.typeface = fontAwesome
         binding.reminderIcon.typeface = fontAwesome
         binding.categoryIcon.typeface = fontAwesome
+        binding.importanceIcon.typeface = fontAwesome
     }
 
     @SuppressLint("SetTextI18n")
@@ -65,20 +66,20 @@ class SubtitleCardView(context: Context, attrs: AttributeSet) : LinearLayout(con
         binding.targetText.text = "${state.targetValue.toShortString()} ${state.unit}"
 
         binding.questionLabel.visibility = View.VISIBLE
-        binding.targetIcon.visibility = View.VISIBLE
-        binding.targetText.visibility = View.VISIBLE
+        binding.targetItem.visibility = View.VISIBLE
         if (state.isNumerical) {
             binding.targetIcon.text = when (state.targetType) {
                 NumericalHabitType.AT_LEAST -> resources.getString(R.string.fa_arrow_circle_up)
                 else -> resources.getString(R.string.fa_arrow_circle_down)
             }
         } else {
-            binding.targetIcon.visibility = View.GONE
-            binding.targetText.visibility = View.GONE
+            binding.targetItem.visibility = View.GONE
         }
         if (state.question.isEmpty()) {
             binding.questionLabel.visibility = View.GONE
         }
+        binding.importanceLabel.text =
+            resources.getString(R.string.importance_with_level, state.importance)
         binding.categoryLabel.text = state.category
         binding.categoryRow.visibility = if (state.category.isBlank()) {
             View.GONE

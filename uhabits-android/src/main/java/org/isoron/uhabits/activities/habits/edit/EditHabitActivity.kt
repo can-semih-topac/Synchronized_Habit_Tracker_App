@@ -39,9 +39,11 @@ import org.isoron.platform.time.getToday
 import org.isoron.uhabits.HabitsApplication
 import org.isoron.uhabits.R
 import org.isoron.uhabits.activities.AndroidThemeSwitcher
+import org.isoron.uhabits.activities.common.dialogs.Choice
 import org.isoron.uhabits.activities.common.dialogs.ColorPickerDialogFactory
 import org.isoron.uhabits.activities.common.dialogs.FrequencyPickerDialog
 import org.isoron.uhabits.activities.common.dialogs.WeekdayPickerDialog
+import org.isoron.uhabits.activities.common.dialogs.showChoiceDialog
 import org.isoron.uhabits.core.commands.CommandRunner
 import org.isoron.uhabits.core.commands.CreateHabitCommand
 import org.isoron.uhabits.core.commands.EditHabitCommand
@@ -224,13 +226,11 @@ class EditHabitActivity : AppCompatActivity() {
 
         populateImportance()
         binding.importancePicker.setOnClickListener {
-            AlertDialog.Builder(this)
-                .setTitle(R.string.importance)
-                .setItems(R.array.importance_levels) { _, which ->
-                    onImportancePicked(which + Importance.MIN)
-                }
-                .create()
-                .dismissCurrentAndShow()
+            showChoiceDialog(
+                title = getString(R.string.importance),
+                choices = resources.getStringArray(R.array.importance_levels).map { Choice(it) },
+                selected = importance - Importance.MIN
+            ) { which -> onImportancePicked(which + Importance.MIN) }
         }
 
         populateReminder()
@@ -300,18 +300,21 @@ class EditHabitActivity : AppCompatActivity() {
             return
         }
         val levels = resources.getStringArray(R.array.importance_levels)
-        val options = arrayOf(
-            getString(R.string.importance_from_now_description),
-            getString(R.string.importance_from_beginning_description)
-        )
-        AlertDialog.Builder(this)
-            .setTitle(getString(R.string.importance_start_title, levels[value - Importance.MIN]))
-            .setItems(options) { _, which ->
-                setImportance(value, if (which == 0) ImportanceStart.NOW else ImportanceStart.BEGINNING)
-            }
-            .setNegativeButton(android.R.string.cancel, null)
-            .create()
-            .dismissCurrentAndShow()
+        showChoiceDialog(
+            title = getString(R.string.importance_start_title, levels[value - Importance.MIN]),
+            choices = listOf(
+                Choice(
+                    getString(R.string.importance_start_now),
+                    getString(R.string.importance_from_now_description)
+                ),
+                Choice(
+                    getString(R.string.importance_start_beginning),
+                    getString(R.string.importance_from_beginning_description)
+                )
+            )
+        ) { which ->
+            setImportance(value, if (which == 0) ImportanceStart.NOW else ImportanceStart.BEGINNING)
+        }
     }
 
     private fun setImportance(value: Int, start: ImportanceStart) {

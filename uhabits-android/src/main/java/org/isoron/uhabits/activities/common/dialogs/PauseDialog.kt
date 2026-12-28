@@ -20,7 +20,6 @@ package org.isoron.uhabits.activities.common.dialogs
 
 import android.app.DatePickerDialog
 import android.content.Context
-import androidx.appcompat.app.AlertDialog
 import org.isoron.platform.time.LocalDate
 import org.isoron.platform.time.getToday
 import org.isoron.uhabits.R
@@ -33,25 +32,23 @@ import java.util.Calendar
  */
 fun Context.showPauseDialog(onConfirmed: (LocalDate?) -> Unit) {
     val today = getToday()
-    val options = arrayOf(
-        getString(R.string.pause_until_resumed),
-        getString(R.string.pause_one_week),
-        getString(R.string.pause_two_weeks),
-        getString(R.string.pause_pick_date)
+    val choices = listOf(
+        R.string.pause_until_resumed,
+        R.string.pause_one_week,
+        R.string.pause_two_weeks,
+        R.string.pause_pick_date
     )
-    AlertDialog.Builder(this)
-        .setTitle(R.string.pause_habit)
-        .setItems(options) { _, which ->
-            when (which) {
-                0 -> onConfirmed(null)
-                1 -> onConfirmed(today.plus(6))
-                2 -> onConfirmed(today.plus(13))
-                else -> showResumeDatePicker(today, onConfirmed)
-            }
+    showChoiceDialog(
+        title = getString(R.string.pause_habit),
+        choices = choices.map { Choice(getString(it)) }
+    ) { which ->
+        when (which) {
+            0 -> onConfirmed(null)
+            1 -> onConfirmed(today.plus(6))
+            2 -> onConfirmed(today.plus(13))
+            else -> showResumeDatePicker(today, onConfirmed)
         }
-        .setNegativeButton(android.R.string.cancel, null)
-        .create()
-        .dismissCurrentAndShow()
+    }
 }
 
 private fun Context.showResumeDatePicker(today: LocalDate, onConfirmed: (LocalDate?) -> Unit) {

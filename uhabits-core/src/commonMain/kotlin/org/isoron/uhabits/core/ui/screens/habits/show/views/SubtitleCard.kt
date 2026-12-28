@@ -19,8 +19,10 @@
 
 package org.isoron.uhabits.core.ui.screens.habits.show.views
 
+import org.isoron.platform.time.getToday
 import org.isoron.uhabits.core.models.Frequency
 import org.isoron.uhabits.core.models.Habit
+import org.isoron.uhabits.core.models.Importance
 import org.isoron.uhabits.core.models.NumericalHabitType
 import org.isoron.uhabits.core.models.PaletteColor
 import org.isoron.uhabits.core.models.Reminder
@@ -36,6 +38,7 @@ data class SubtitleCardState(
     val targetType: NumericalHabitType = NumericalHabitType.AT_LEAST,
     val unit: String = "",
     val category: String = "",
+    val importance: Int = Importance.DEFAULT,
     val theme: Theme
 )
 
@@ -54,6 +57,7 @@ class SubtitleCardPresenter {
             targetType = habit.targetType,
             unit = habit.unit,
             category = habit.category,
+            importance = habit.extras.importance.on(getToday()),
             theme = theme
         )
     }

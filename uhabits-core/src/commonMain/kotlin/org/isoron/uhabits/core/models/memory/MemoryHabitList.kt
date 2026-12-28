@@ -161,6 +161,12 @@ open class MemoryHabitList : HabitList {
         }
         val statusComparatorAsc =
             Comparator { h1: Habit, h2: Habit -> statusComparatorDesc.compare(h2, h1) }
+        val importanceComparatorAsc = Comparator<Habit> { habit1, habit2 ->
+            val today = org.isoron.platform.time.getToday()
+            habit1.extras.importance.on(today).compareTo(habit2.extras.importance.on(today))
+        }
+        val importanceComparatorDesc =
+            Comparator { h1: Habit, h2: Habit -> importanceComparatorAsc.compare(h2, h1) }
         return when {
             order === Order.BY_POSITION -> positionComparator
             order === Order.BY_NAME_ASC -> nameComparatorAsc
@@ -171,6 +177,8 @@ open class MemoryHabitList : HabitList {
             order === Order.BY_SCORE_ASC -> scoreComparatorAsc
             order === Order.BY_STATUS_DESC -> statusComparatorDesc
             order === Order.BY_STATUS_ASC -> statusComparatorAsc
+            order === Order.BY_IMPORTANCE_ASC -> importanceComparatorAsc
+            order === Order.BY_IMPORTANCE_DESC -> importanceComparatorDesc
             else -> throw IllegalStateException()
         }
     }

@@ -29,6 +29,7 @@ import org.isoron.uhabits.core.reminders.ReminderScheduler
 import org.isoron.uhabits.core.ui.NotificationTray
 import org.isoron.uhabits.inject.HabitsApplicationComponent
 import org.isoron.uhabits.inject.create
+import org.isoron.uhabits.lock.AppLock
 import org.isoron.uhabits.utils.DatabaseUtils
 import org.isoron.uhabits.widgets.WidgetUpdater
 import java.io.File
@@ -87,6 +88,7 @@ class HabitsApplication : Application() {
         notificationTray.startListening()
 
         component.syncManager.startListening()
+        registerActivityLifecycleCallbacks(AppLock(prefs))
 
         val taskRunner = component.taskRunner
         taskRunner.execute {

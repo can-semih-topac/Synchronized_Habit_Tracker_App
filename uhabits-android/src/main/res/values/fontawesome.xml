@@ -19,6 +19,8 @@
   -->
 
 <resources>
+    <string translatable="false" name="fa_lock">&#xf023;</string>
+    <string translatable="false" name="fa_star">&#xf005;</string>
     <string translatable="false" name="fa_star_half_o">&#xf5c0;</string>
 	<string translatable="false" name="fa_arrow_circle_up">&#xf0aa;</string>
 	<string translatable="false" name="fa_arrow_circle_down">&#xf0ab;</string>

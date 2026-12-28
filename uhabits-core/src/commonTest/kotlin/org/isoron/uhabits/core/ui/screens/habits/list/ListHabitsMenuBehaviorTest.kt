@@ -130,6 +130,14 @@ class ListHabitsMenuBehaviorTest : BaseUnitTest() {
     }
 
     @Test
+    fun testOnSortImportance() {
+        every { adapter.primaryOrder } returns HabitList.Order.BY_POSITION
+        behavior.onSortByImportance()
+        verify { adapter.primaryOrder = HabitList.Order.BY_IMPORTANCE_DESC }
+        verify { screen.refresh() }
+    }
+
+    @Test
     fun testOnToggleShowArchived() {
         every { adapter.setFilter(any()) } returns Unit
         behavior.onToggleShowArchived()

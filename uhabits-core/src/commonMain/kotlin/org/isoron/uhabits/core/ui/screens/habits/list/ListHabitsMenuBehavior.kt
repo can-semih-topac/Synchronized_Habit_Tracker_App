@@ -90,6 +90,10 @@ class ListHabitsMenuBehavior(
         onSortToggleBy(HabitList.Order.BY_STATUS_ASC, HabitList.Order.BY_STATUS_DESC)
     }
 
+    fun onSortByImportance() {
+        onSortToggleBy(HabitList.Order.BY_IMPORTANCE_DESC, HabitList.Order.BY_IMPORTANCE_ASC)
+    }
+
     private fun onSortToggleBy(defaultOrder: HabitList.Order, reversedOrder: HabitList.Order) {
         if (adapter.primaryOrder != defaultOrder) {
             if (adapter.primaryOrder != reversedOrder) {

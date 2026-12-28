@@ -26,6 +26,7 @@ import androidx.activity.result.contract.ActivityResultContracts.StartIntentSend
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
+import androidx.core.content.ContextCompat
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.common.api.CommonStatusCodes
@@ -38,6 +39,8 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.isoron.uhabits.R
+import org.isoron.uhabits.activities.common.dialogs.Choice
+import org.isoron.uhabits.activities.common.dialogs.showChoiceDialog
 import org.isoron.uhabits.core.sync.HabitMatch
 import org.isoron.uhabits.utils.dismissCurrentAndShow
 import org.isoron.uhabits.utils.showMessage
@@ -94,6 +97,7 @@ class SyncScreen(private val activity: AppCompatActivity) : SyncManager.Listener
 
     override fun onSyncStatusChanged() {
         toolbar.subtitle = statusText()
+        toolbar.setSubtitleTextColor(ContextCompat.getColor(activity, statusColor()))
     }
 
     private fun statusText(): String? = when (manager.status) {
@@ -105,6 +109,13 @@ class SyncScreen(private val activity: AppCompatActivity) : SyncManager.Listener
         SyncStatus.APP_UPDATE_REQUIRED -> R.string.sync_status_app_update
         SyncStatus.FAILED -> R.string.sync_status_failed
     }?.let { activity.getString(it) }
+
+    private fun statusColor(): Int = when (manager.status) {
+        SyncStatus.UP_TO_DATE -> R.color.sync_up_to_date
+        SyncStatus.SYNCING -> R.color.sync_syncing
+        SyncStatus.OFF, SyncStatus.OFFLINE -> R.color.sync_offline
+        else -> R.color.sync_failed
+    }
 
     private fun onPulled() {
         if (!manager.isEnabled) {
@@ -135,7 +146,6 @@ class SyncScreen(private val activity: AppCompatActivity) : SyncManager.Listener
         } else {
             builder.setMessage(describeStatus())
                 .setNegativeButton(R.string.sync_turn_off) { _, _ -> confirmDisable() }
-                .setNeutralButton(android.R.string.cancel, null)
             if (manager.status == SyncStatus.SIGN_IN_REQUIRED) {
                 builder.setPositiveButton(R.string.sync_connect) { _, _ -> connect() }
             } else {
@@ -153,14 +163,19 @@ class SyncScreen(private val activity: AppCompatActivity) : SyncManager.Listener
         if (manager.status == SyncStatus.FAILED) lines.add(manager.lastError)
         val lastSync = manager.lastSyncTime
         if (lastSync > 0) {
+            val now = System.currentTimeMillis()
+            if (now - lastSync < DateUtils.MINUTE_IN_MILLIS) {
+                lines.add(activity.getString(R.string.sync_last_time_now))
+                return lines.filterNotNull().joinToString("\n")
+            }
             val time = DateUtils.getRelativeTimeSpanString(
                 lastSync,
-                System.currentTimeMillis(),
+                now,
                 DateUtils.MINUTE_IN_MILLIS
             )
             lines.add(activity.getString(R.string.sync_last_time, time))
         }
-        return lines.filterNotNull().joinToString("\n\n")
+        return lines.filterNotNull().joinToString("\n")
     }
 
     private fun confirmDisable() {
@@ -224,18 +239,16 @@ class SyncScreen(private val activity: AppCompatActivity) : SyncManager.Listener
             enable(preview, matches, preferLocal = false)
             return
         }
-        AlertDialog.Builder(activity)
-            .setTitle(R.string.sync_conflicts_title)
-            .setMessage(activity.resources.getQuantityString(R.plurals.sync_conflicts_message, count, count))
-            .setPositiveButton(R.string.sync_this_device) { _, _ ->
-                launchConnection { enable(preview, matches, preferLocal = true) }
-            }
-            .setNegativeButton(R.string.sync_other_device) { _, _ ->
-                launchConnection { enable(preview, matches, preferLocal = false) }
-            }
-            .setNeutralButton(android.R.string.cancel, null)
-            .create()
-            .dismissCurrentAndShow()
+        activity.showChoiceDialog(
+            title = activity.getString(R.string.sync_conflicts_title),
+            message = activity.resources.getQuantityString(R.plurals.sync_conflicts_message, count, count),
+            choices = listOf(
+                Choice(activity.getString(R.string.sync_this_device)),
+                Choice(activity.getString(R.string.sync_other_device))
+            )
+        ) { which ->
+            launchConnection { enable(preview, matches, preferLocal = which == 0) }
+        }
     }
 
     private suspend fun enable(preview: SyncPreview, matches: List<HabitMatch>, preferLocal: Boolean) {

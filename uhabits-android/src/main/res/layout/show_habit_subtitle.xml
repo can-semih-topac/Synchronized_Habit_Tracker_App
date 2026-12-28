@@ -18,6 +18,7 @@
   -->
 
 <merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     tools:parentTag="android.widget.LinearLayout"
     tools:orientation="vertical"
@@ -33,71 +34,113 @@
         android:textSize="@dimen/regularTextSize"
         tools:text="Have you worked out today?" />
 
-    <LinearLayout
+    <com.google.android.material.chip.ChipGroup
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="8dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        tools:visibility="visible">
+        app:chipSpacingHorizontal="16dp"
+        app:chipSpacingVertical="6dp">
 
-        <TextView
-            android:id="@+id/targetIcon"
+        <LinearLayout
+            android:id="@+id/targetItem"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="?attr/contrast60"
-            android:textSize="16sp" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-        <TextView
-            android:id="@+id/targetText"
+            <TextView
+                android:id="@+id/targetIcon"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="?attr/contrast60"
+                android:textSize="@dimen/smallTextSize" />
+
+            <TextView
+                android:id="@+id/targetText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:ellipsize="end"
+                android:maxEms="7"
+                android:maxLines="1"
+                android:textColor="?attr/contrast60"
+                android:textSize="@dimen/smallTextSize" />
+
+        </LinearLayout>
+
+        <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text=""
-            android:textColor="?attr/contrast60"
-            android:textSize="@dimen/smallTextSize"
-            android:layout_marginStart="4dp"
-            android:layout_marginEnd="16dp"
-            android:maxEms="7"
-            android:maxLines="1"
-            android:ellipsize="end" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-        <TextView
-            android:id="@+id/frequencyIcon"
+            <TextView
+                android:id="@+id/frequencyIcon"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/fa_calendar"
+                android:textColor="?attr/contrast60"
+                android:textSize="@dimen/smallTextSize" />
+
+            <TextView
+                android:id="@+id/frequencyLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:textColor="?attr/contrast60"
+                android:textSize="@dimen/smallTextSize" />
+
+        </LinearLayout>
+
+        <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/fa_calendar"
-            android:textColor="?attr/contrast60"
-            android:textSize="@dimen/smallTextSize" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-        <TextView
-            android:id="@+id/frequencyLabel"
+            <TextView
+                android:id="@+id/reminderIcon"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/fa_bell_o"
+                android:textColor="?attr/contrast60"
+                android:textSize="@dimen/smallTextSize" />
+
+            <TextView
+                android:id="@+id/reminderLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:textColor="?attr/contrast60"
+                android:textSize="@dimen/smallTextSize" />
+
+        </LinearLayout>
+
+        <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/every_day"
-            android:textColor="?attr/contrast60"
-            android:layout_marginStart="4dp"
-            android:layout_marginEnd="16dp"
-            android:textSize="@dimen/smallTextSize" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-        <TextView
-            android:id="@+id/reminderIcon"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/fa_bell_o"
-            android:textColor="?attr/contrast60"
-            android:textSize="@dimen/smallTextSize" />
+            <TextView
+                android:id="@+id/importanceIcon"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/fa_star"
+                android:textColor="?attr/contrast60"
+                android:textSize="@dimen/smallTextSize" />
 
-        <TextView
-            android:id="@+id/reminderLabel"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:paddingTop="1dp"
-            android:textColor="?attr/contrast60"
-            android:text=""
-            android:layout_marginStart="4dp"
-            android:textSize="@dimen/smallTextSize" />
+            <TextView
+                android:id="@+id/importanceLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:textColor="?attr/contrast60"
+                android:textSize="@dimen/smallTextSize" />
 
-    </LinearLayout>
+        </LinearLayout>
+
+    </com.google.android.material.chip.ChipGroup>
 
     <LinearLayout
         android:id="@+id/categoryRow"

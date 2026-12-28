@@ -91,6 +91,19 @@
     </PreferenceCategory>
 
     <PreferenceCategory
+            android:key="securityCategory"
+            android:title="@string/app_lock_category">
+
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="pref_app_lock"
+            android:summary="@string/app_lock_description"
+            android:title="@string/app_lock"
+            app:iconSpaceReserved="false" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
             android:key="reminderCategory"
             android:title="@string/reminder">
 

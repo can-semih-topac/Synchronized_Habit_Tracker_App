@@ -223,6 +223,8 @@ abstract class HabitList : Iterable<Habit> {
         BY_SCORE_DESC,
         BY_STATUS_ASC,
         BY_STATUS_DESC,
+        BY_IMPORTANCE_ASC,
+        BY_IMPORTANCE_DESC,
         BY_POSITION
     }
 }

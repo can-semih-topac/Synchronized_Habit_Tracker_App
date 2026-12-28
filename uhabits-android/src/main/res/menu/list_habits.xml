@@ -75,6 +75,10 @@
                         <item
                             android:id="@+id/actionSortStatus"
                             android:title="@string/by_status"/>
+
+                        <item
+                            android:id="@+id/actionSortImportance"
+                            android:title="@string/by_importance"/>
                     </menu>
                 </item>
                 <item
