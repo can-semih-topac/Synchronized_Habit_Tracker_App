@@ -50,6 +50,10 @@ class HistoryCardView(context: Context, attrs: AttributeSet) : LinearLayout(cont
         binding.chart.postInvalidate()
     }
 
+    fun hideEditButton() {
+        binding.edit.visibility = GONE
+    }
+
     fun setListener(presenter: HistoryCardPresenter) {
         binding.edit.setOnClickListener { presenter.onClickEditButton() }
     }

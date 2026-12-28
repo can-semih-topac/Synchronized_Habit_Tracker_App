@@ -220,4 +220,49 @@
     <string name="pref_midnight_delay_description">Yeni gün saat 03:00\'ten sonra başlar. Geç saatlerde uyuyanlar için kullanışlıdır. Uygulamanın yeniden başlatılmasını gerektirir.</string>
     <string name="select_public_backup_folder">Genel yedekleme klasörünü seç</string>
     <string name="no_public_backup_folder_selected">Klasör seçilmedi</string>
+
+    <!-- Alışkanlık+ -->
+    <string name="willpower">İrade puanı</string>
+    <string name="willpower_with_score">İrade puanı %1$d</string>
+    <string name="willpower_explanation">Bu puan bütün alışkanlıklarından hesaplanır, elle değiştirilemez.\n\n• Önemli alışkanlıklar ve uzun seriler daha değerlidir.\n• Alışkanlıklarının çoğunu ya da hepsini yaptığın günler ek puan kazandırır.\n• Bozulan seri puan düşürür; seri ne kadar uzunsa kayıp o kadar büyüktür.\n• Askıya alınan alışkanlık, devam ettirene kadar puanı etkilemez.\n\n“Tümü”, başarısı en az %80 olan günlerin sayısıdır. Seriler de bu günlerden oluşur.</string>
+    <string name="importance">Önem derecesi</string>
+    <string name="importance_change_title">Hangi günler değişsin?</string>
+    <string name="importance_change_message">Yeni önem derecesi bugünden itibaren ya da alışkanlığın tüm geçmişinde geçerli olabilir.</string>
+    <string name="importance_from_today">Bugünden itibaren</string>
+    <string name="importance_all_history">Tüm geçmiş</string>
+    <string name="pause_habit">Askıya al</string>
+    <string name="resume_habit">Devam ettir</string>
+    <string name="pause_until_resumed">Ben devam ettirene kadar</string>
+    <string name="pause_one_week">1 hafta</string>
+    <string name="pause_two_weeks">2 hafta</string>
+    <string name="pause_pick_date">Devam edeceğim günü seç…</string>
+    <string name="pause_pick_date_title">Devam edeceğin gün</string>
+    <string name="check_updates">Güncellemeleri denetle</string>
+    <string name="update_available">Yeni sürüm hazır: %1$s</string>
+    <string name="update_install">Güncelle</string>
+    <string name="update_downloading">İndiriliyor: %%%1$d</string>
+    <string name="update_none">Uygulama güncel (%1$s)</string>
+    <string name="update_check_failed">Güncelleme denetlenemedi. İnternet bağlantını kontrol edip tekrar dene.</string>
+    <string name="update_download_failed">Güncelleme indirilemedi. İnternet bağlantını kontrol edip tekrar dene.</string>
+    <string-array name="importance_levels">
+        <item>1 – Çok düşük</item>
+        <item>2 – Düşük</item>
+        <item>3 – Orta</item>
+        <item>4 – Yüksek</item>
+        <item>5 – Çok yüksek</item>
+    </string-array>
+    <plurals name="toast_habits_paused">
+        <item quantity="one">Alışkanlık askıya alındı</item>
+        <item quantity="other">Alışkanlıklar askıya alındı</item>
+    </plurals>
+    <plurals name="toast_habits_resumed">
+        <item quantity="one">Alışkanlık devam ediyor</item>
+        <item quantity="other">Alışkanlıklar devam ediyor</item>
+    </plurals>
+    <string name="category">Kategori</string>
+    <string name="categorize">Kategori seç</string>
+    <string name="search">Ara</string>
+    <string name="skip_day">Atla</string>
+    <string name="pref_animations_title">Animasyonları kapat</string>
+    <string name="pref_animations_description">İşaret ekledikten sonraki konfeti animasyonunu kapatır.</string>
 </resources>

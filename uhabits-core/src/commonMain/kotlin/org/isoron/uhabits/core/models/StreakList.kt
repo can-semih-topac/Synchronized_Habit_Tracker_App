@@ -41,7 +41,8 @@ class StreakList {
         to: LocalDate,
         isNumerical: Boolean,
         targetValue: Double,
-        targetType: NumericalHabitType
+        targetType: NumericalHabitType,
+        isIgnored: (LocalDate) -> Boolean = { false }
     ) {
         list.clear()
         val today = getToday()
@@ -55,18 +56,30 @@ class StreakList {
 
         if (dates.isEmpty()) return
 
-        var begin = dates[0]
-        var end = dates[0]
-        for (i in 1 until dates.size) {
-            val current = dates[i]
-            if (current == begin.minus(1)) {
-                begin = current
+        // Ignored days connect the days around them, but are not part of the streak themselves
+        var begin: LocalDate? = null
+        var end: LocalDate? = null
+        var previous = dates[0]
+        var ignored = 0
+        var ignoredBeforeBegin = 0
+        fun close() {
+            begin?.let { list.add(Streak(it, end!!, ignored)) }
+            begin = null
+            ignored = 0
+            ignoredBeforeBegin = 0
+        }
+        for (current in dates) {
+            if (current.daysUntil(previous) > 1) close()
+            previous = current
+            if (isIgnored(current)) {
+                if (begin != null) ignoredBeforeBegin++
             } else {
-                list.add(Streak(begin, end))
+                if (begin == null) end = current
                 begin = current
-                end = current
+                ignored += ignoredBeforeBegin
+                ignoredBeforeBegin = 0
             }
         }
-        list.add(Streak(begin, end))
+        close()
     }
 }

@@ -23,6 +23,7 @@ import org.isoron.uhabits.core.models.HabitList
 import org.isoron.uhabits.core.models.HabitList.Order
 import org.isoron.uhabits.core.models.HabitMatcher
 import org.isoron.uhabits.core.models.PaletteColor
+import org.isoron.uhabits.core.models.Willpower
 import org.isoron.uhabits.core.ui.views.Theme
 
 data class ListHabitsState(
@@ -32,7 +33,8 @@ data class ListHabitsState(
     val secondaryOrder: Order,
     val isSortable: Boolean,
     val checkmarkCount: Int,
-    val theme: Theme
+    val theme: Theme,
+    val willpower: Willpower = Willpower(emptyList())
 )
 
 object ListHabitsPresenter {
@@ -67,7 +69,8 @@ object ListHabitsPresenter {
                     checkmarks = entries.map { it.value },
                     completed = entries.map { it.completed },
                     notes = entries.map { it.notes },
-                    category = habit.category
+                    category = habit.category,
+                    paused = habit.extras.currentPause(today) != null
                 )
             )
         }
@@ -78,7 +81,8 @@ object ListHabitsPresenter {
             secondaryOrder = secondaryOrder,
             isSortable = primaryOrder == Order.BY_POSITION,
             checkmarkCount = checkmarkCount,
-            theme = theme
+            theme = theme,
+            willpower = Willpower.compute(allHabits, today)
         )
     }
 }
@@ -94,5 +98,6 @@ data class HabitCardState(
     val checkmarks: List<Int>,
     val completed: List<Boolean>,
     val notes: List<String>,
-    val category: String
+    val category: String,
+    val paused: Boolean = false
 )

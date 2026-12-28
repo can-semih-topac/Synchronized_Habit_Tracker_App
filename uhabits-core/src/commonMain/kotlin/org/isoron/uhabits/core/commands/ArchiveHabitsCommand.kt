@@ -18,6 +18,7 @@
  */
 package org.isoron.uhabits.core.commands
 
+import org.isoron.platform.time.getToday
 import org.isoron.uhabits.core.models.Habit
 import org.isoron.uhabits.core.models.HabitList
 
@@ -26,7 +27,11 @@ data class ArchiveHabitsCommand(
     val selected: List<Habit>
 ) : Command {
     override fun run() {
-        for (h in selected) h.isArchived = true
+        for (h in selected) {
+            if (h.isArchived) continue
+            h.isArchived = true
+            h.extras = h.extras.copy(archivedOn = getToday())
+        }
         habitList.update(selected)
     }
 }

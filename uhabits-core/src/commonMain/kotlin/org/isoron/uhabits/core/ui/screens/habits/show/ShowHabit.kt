@@ -19,6 +19,7 @@
 
 package org.isoron.uhabits.core.ui.screens.habits.show
 
+import org.isoron.platform.time.getToday
 import org.isoron.uhabits.core.commands.CommandRunner
 import org.isoron.uhabits.core.models.Habit
 import org.isoron.uhabits.core.models.HabitList
@@ -92,7 +93,7 @@ class ShowHabitPresenter(
             theme: Theme
         ): ShowHabitState {
             return ShowHabitState(
-                title = habit.name,
+                title = if (habit.extras.isPausedOn(getToday())) "❚❚ ${habit.name}" else habit.name,
                 color = habit.color,
                 isNumerical = habit.isNumerical,
                 theme = theme,

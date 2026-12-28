@@ -29,6 +29,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.isoron.platform.gui.toInt
+import org.isoron.platform.time.LocalDate
 import org.isoron.uhabits.AndroidDirFinder
 import org.isoron.uhabits.HabitsApplication
 import org.isoron.uhabits.R
@@ -38,6 +39,7 @@ import org.isoron.uhabits.activities.common.dialogs.CheckmarkDialog
 import org.isoron.uhabits.activities.common.dialogs.ConfirmDeleteDialog
 import org.isoron.uhabits.activities.common.dialogs.HistoryEditorDialog
 import org.isoron.uhabits.activities.common.dialogs.NumberDialog
+import org.isoron.uhabits.activities.common.dialogs.showPauseDialog
 import org.isoron.uhabits.core.commands.Command
 import org.isoron.uhabits.core.commands.CommandRunner
 import org.isoron.uhabits.core.models.Habit
@@ -139,6 +141,7 @@ class ShowHabitActivity : AppCompatActivity(), CommandRunner.Listener {
     }
 
     override fun onCommandFinished(command: Command) {
+        invalidateOptionsMenu()
         screen.refresh()
     }
 
@@ -237,6 +240,14 @@ class ShowHabitActivity : AppCompatActivity(), CommandRunner.Listener {
                     )
                 }
 
+                ShowHabitMenuPresenter.Message.HABIT_PAUSED -> {
+                    showMessage(resources.getQuantityString(R.plurals.toast_habits_paused, 1))
+                }
+
+                ShowHabitMenuPresenter.Message.HABIT_RESUMED -> {
+                    showMessage(resources.getQuantityString(R.plurals.toast_habits_resumed, 1))
+                }
+
                 else -> {}
             }
         }
@@ -247,6 +258,10 @@ class ShowHabitActivity : AppCompatActivity(), CommandRunner.Listener {
 
         override fun showDeleteConfirmationScreen(callback: OnConfirmedCallback) {
             ConfirmDeleteDialog(this@ShowHabitActivity, callback, 1).dismissCurrentAndShow()
+        }
+
+        override fun showPauseDialog(onConfirmed: (LocalDate?) -> Unit) {
+            this@ShowHabitActivity.showPauseDialog(onConfirmed)
         }
 
         override fun close() {

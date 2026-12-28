@@ -26,6 +26,7 @@ import org.isoron.uhabits.core.models.HabitList
 import org.isoron.uhabits.core.models.HabitList.Order
 import org.isoron.uhabits.core.models.HabitMatcher
 import org.isoron.uhabits.core.models.ModelObservable
+import org.isoron.uhabits.core.models.Willpower
 import org.isoron.uhabits.core.preferences.Preferences
 import org.isoron.uhabits.core.ui.screens.habits.list.HabitCardState
 import org.isoron.uhabits.core.ui.screens.habits.list.ListHabitsMenuBehavior
@@ -151,6 +152,12 @@ class HabitCardListAdapter(
     fun hasNoHabit(): Boolean {
         return state?.hasHabits == false
     }
+
+    val willpower: Willpower
+        get() = state?.willpower ?: Willpower(emptyList())
+
+    val hasHabits: Boolean
+        get() = state?.hasHabits == true
 
     override fun getSelected(): List<Habit> {
         return selected.mapNotNull { allHabits.getById(it) }

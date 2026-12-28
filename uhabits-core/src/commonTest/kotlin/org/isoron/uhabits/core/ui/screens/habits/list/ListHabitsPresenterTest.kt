@@ -155,7 +155,8 @@ class ListHabitsPresenterTest : BaseUnitTest() {
             theme = theme
         )
 
-        assertEquals(expected, state)
+        assertEquals(getToday(), state.willpower.days.last().date)
+        assertEquals(expected, state.copy(willpower = expected.willpower))
     }
 
     private fun addHabit(

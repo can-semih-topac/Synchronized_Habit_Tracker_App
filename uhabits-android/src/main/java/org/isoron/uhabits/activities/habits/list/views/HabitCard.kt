@@ -76,7 +76,7 @@ class HabitCardView(
         val r = newState.record
         val c = getActiveColor(r)
         label.apply {
-            text = r.name
+            text = if (r.paused) "❚❚ ${r.name}" else r.name
             setTextColor(c)
         }
         scoreRing.apply {
@@ -113,7 +113,7 @@ class HabitCardView(
     }
 
     private fun getActiveColor(record: HabitCardState): Int {
-        return when (record.archived) {
+        return when (record.archived || record.paused) {
             true -> sres.getColor(R.attr.contrast60)
             false -> currentTheme().color(record.color).toInt()
         }

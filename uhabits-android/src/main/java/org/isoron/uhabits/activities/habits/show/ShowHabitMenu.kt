@@ -37,6 +37,8 @@ class ShowHabitMenu(
         }
         menu.findItem(R.id.action_archive_habit).isVisible = presenter.canArchive()
         menu.findItem(R.id.action_unarchive_habit).isVisible = presenter.canUnarchive()
+        menu.findItem(R.id.action_pause_habit).isVisible = presenter.canPause()
+        menu.findItem(R.id.action_resume_habit).isVisible = presenter.canResume()
 
         return true
     }
@@ -45,6 +47,14 @@ class ShowHabitMenu(
         when (item.itemId) {
             R.id.action_edit_habit -> {
                 presenter.onEditHabit()
+                return true
+            }
+            R.id.action_pause_habit -> {
+                presenter.onPauseHabit()
+                return true
+            }
+            R.id.action_resume_habit -> {
+                presenter.onResumeHabit()
                 return true
             }
             R.id.action_archive_habit -> {

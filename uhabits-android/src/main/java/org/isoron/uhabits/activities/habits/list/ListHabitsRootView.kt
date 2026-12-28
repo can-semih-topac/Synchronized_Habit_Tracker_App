@@ -37,6 +37,7 @@ import org.isoron.uhabits.activities.habits.list.views.HabitCardListViewFactory
 import org.isoron.uhabits.activities.habits.list.views.HeaderState
 import org.isoron.uhabits.activities.habits.list.views.HeaderView
 import org.isoron.uhabits.activities.habits.list.views.HintView
+import org.isoron.uhabits.activities.habits.list.views.WillpowerRow
 import org.isoron.uhabits.core.models.ModelObservable
 import org.isoron.uhabits.core.models.PaletteColor
 import org.isoron.uhabits.core.preferences.Preferences
@@ -45,6 +46,8 @@ import org.isoron.uhabits.core.ui.screens.habits.list.HintPresenterFactory
 import org.isoron.uhabits.core.utils.MidnightTimer
 import org.isoron.uhabits.inject.ActivityContext
 import org.isoron.uhabits.inject.ActivityScope
+import org.isoron.uhabits.intents.IntentFactory
+import org.isoron.uhabits.updates.UpdateBanner
 import org.isoron.uhabits.utils.addAtBottom
 import org.isoron.uhabits.utils.addAtTop
 import org.isoron.uhabits.utils.addBelow
@@ -81,6 +84,9 @@ class ListHabitsRootView(
     val hintView: HintView
     val header = HeaderView(context, preferences, midnightTimer)
 
+    val willpowerRow = WillpowerRow(context, preferences)
+    val updateBanner = UpdateBanner(context)
+
     init {
         val hints = resources.getStringArray(R.array.hints)
         hintView = HintView(context, hintPresenterFactory.create(hints))
@@ -89,9 +95,11 @@ class ListHabitsRootView(
             background = sres.getDrawable(R.attr.windowBackgroundColor)
             addAtTop(konfettiView)
             addAtTop(tbar)
-            addBelow(header, tbar)
-            addBelow(listView, header, height = MATCH_PARENT)
-            addBelow(llEmpty, header, height = MATCH_PARENT)
+            addBelow(updateBanner, tbar)
+            addBelow(header, updateBanner)
+            addBelow(willpowerRow, header)
+            addBelow(listView, willpowerRow, height = MATCH_PARENT)
+            addBelow(llEmpty, willpowerRow, height = MATCH_PARENT)
             addBelow(progressBar, header) {
                 it.topMargin = dp(-6.0f).toInt()
             }
@@ -106,10 +114,14 @@ class ListHabitsRootView(
         )
         addView(rootView, MATCH_PARENT, MATCH_PARENT)
         listAdapter.setListView(listView)
+        willpowerRow.setOnClickListener {
+            context.startActivity(IntentFactory().startWillpowerActivity(context))
+        }
     }
 
     override fun onModelChange() {
         updateEmptyView()
+        willpowerRow.setWillpower(listAdapter.willpower, listAdapter.hasHabits)
     }
 
     private fun setupControllers() {
@@ -117,6 +129,7 @@ class ListHabitsRootView(
             object : ScrollableChart.ScrollController {
                 override fun onDataOffsetChanged(newDataOffset: Int) {
                     listView.setDataOffset(newDataOffset)
+                    willpowerRow.setDataOffset(newDataOffset)
                 }
             }
         )
@@ -126,6 +139,8 @@ class ListHabitsRootView(
         super.onAttachedToWindow()
         setupControllers()
         listAdapter.observable.addListener(this)
+        // The first state is set before this view is attached
+        onModelChange()
     }
 
     override fun onDetachedFromWindow() {
@@ -137,6 +152,7 @@ class ListHabitsRootView(
         val count = getCheckmarkCount()
         header.setState(HeaderState(count, max(MAX_CHECKMARK_COUNT - count, 0)))
         listView.checkmarkCount = count
+        willpowerRow.setButtonCount(count)
         super.onSizeChanged(w, h, oldw, oldh)
     }
 

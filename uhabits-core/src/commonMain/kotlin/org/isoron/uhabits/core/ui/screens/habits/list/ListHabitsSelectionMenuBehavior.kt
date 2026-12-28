@@ -19,11 +19,15 @@
 package org.isoron.uhabits.core.ui.screens.habits.list
 
 import me.tatarka.inject.annotations.Inject
+import org.isoron.platform.time.LocalDate
+import org.isoron.platform.time.getToday
 import org.isoron.uhabits.core.commands.ArchiveHabitsCommand
 import org.isoron.uhabits.core.commands.ChangeHabitCategoryCommand
 import org.isoron.uhabits.core.commands.ChangeHabitColorCommand
 import org.isoron.uhabits.core.commands.CommandRunner
 import org.isoron.uhabits.core.commands.DeleteHabitsCommand
+import org.isoron.uhabits.core.commands.PauseHabitsCommand
+import org.isoron.uhabits.core.commands.ResumeHabitsCommand
 import org.isoron.uhabits.core.commands.UnarchiveHabitsCommand
 import org.isoron.uhabits.core.models.Habit
 import org.isoron.uhabits.core.models.HabitList
@@ -41,6 +45,14 @@ class ListHabitsSelectionMenuBehavior(
     fun canArchive(): Boolean {
         for (habit in adapter.getSelected()) if (habit.isArchived) return false
         return true
+    }
+
+    fun canPause(): Boolean {
+        return adapter.getSelected().none { it.isArchived || it.extras.currentPause(getToday()) != null }
+    }
+
+    fun canResume(): Boolean {
+        return adapter.getSelected().all { it.extras.currentPause(getToday()) != null }
     }
 
     fun canEdit(): Boolean {
@@ -92,6 +104,19 @@ class ListHabitsSelectionMenuBehavior(
         adapter.clearSelection()
     }
 
+    fun onPauseHabits() {
+        val selected = adapter.getSelected()
+        screen.showPauseDialog { lastDay ->
+            commandRunner.run(PauseHabitsCommand(habitList, selected, lastDay))
+            adapter.clearSelection()
+        }
+    }
+
+    fun onResumeHabits() {
+        commandRunner.run(ResumeHabitsCommand(habitList, adapter.getSelected()))
+        adapter.clearSelection()
+    }
+
     fun onUnarchiveHabits() {
         commandRunner.run(UnarchiveHabitsCommand(habitList, adapter.getSelected()))
         adapter.clearSelection()
@@ -115,6 +140,9 @@ class ListHabitsSelectionMenuBehavior(
         )
 
         fun showEditHabitsScreen(selected: List<Habit>)
+
+        /** Asks for how long to pause; the callback receives the last paused day, or null. */
+        fun showPauseDialog(onConfirmed: (LocalDate?) -> Unit)
 
         fun showCategoryInput(current: String, onConfirmed: (String) -> Unit)
     }

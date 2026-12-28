@@ -19,10 +19,13 @@
 package org.isoron.uhabits.core.ui.screens.habits.show
 
 import org.isoron.platform.io.UserFile
+import org.isoron.platform.time.LocalDate
 import org.isoron.platform.time.getToday
 import org.isoron.uhabits.core.commands.ArchiveHabitsCommand
 import org.isoron.uhabits.core.commands.CommandRunner
 import org.isoron.uhabits.core.commands.DeleteHabitsCommand
+import org.isoron.uhabits.core.commands.PauseHabitsCommand
+import org.isoron.uhabits.core.commands.ResumeHabitsCommand
 import org.isoron.uhabits.core.commands.UnarchiveHabitsCommand
 import org.isoron.uhabits.core.models.Entry
 import org.isoron.uhabits.core.models.Habit
@@ -52,6 +55,26 @@ class ShowHabitMenuPresenter(
 
     fun canUnarchive(): Boolean {
         return habit.isArchived
+    }
+
+    fun canPause(): Boolean {
+        return !habit.isArchived && habit.extras.currentPause(getToday()) == null
+    }
+
+    fun canResume(): Boolean {
+        return habit.extras.currentPause(getToday()) != null
+    }
+
+    fun onPauseHabit() {
+        screen.showPauseDialog { lastDay ->
+            commandRunner.run(PauseHabitsCommand(habitList, listOf(habit), lastDay))
+            screen.showMessage(Message.HABIT_PAUSED)
+        }
+    }
+
+    fun onResumeHabit() {
+        commandRunner.run(ResumeHabitsCommand(habitList, listOf(habit)))
+        screen.showMessage(Message.HABIT_RESUMED)
     }
 
     fun onEditHabit() {
@@ -114,7 +137,9 @@ class ShowHabitMenuPresenter(
     enum class Message {
         COULD_NOT_EXPORT,
         HABIT_ARCHIVED,
-        HABIT_UNARCHIVED
+        HABIT_UNARCHIVED,
+        HABIT_PAUSED,
+        HABIT_RESUMED
     }
 
     interface Screen {
@@ -122,6 +147,7 @@ class ShowHabitMenuPresenter(
         fun showMessage(m: Message?)
         fun showSendFileScreen(filename: String)
         fun showDeleteConfirmationScreen(callback: OnConfirmedCallback)
+        fun showPauseDialog(onConfirmed: (LocalDate?) -> Unit)
         fun close()
         fun refresh()
     }

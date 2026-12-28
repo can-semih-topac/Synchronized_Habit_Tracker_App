@@ -63,18 +63,7 @@ class ScoreCardPresenter(
             val today = getToday()
             val oldest = habit.computedEntries.getKnown().lastOrNull()?.date ?: today
 
-            val scores = habit.scores.getByInterval(oldest, today).groupBy { score ->
-                truncateDate(getTruncateField(bucketSize), score.date, firstWeekday)
-            }.map { (date, scores) ->
-                Score(
-                    date,
-                    scores.map {
-                        it.value
-                    }.average()
-                )
-            }.sortedBy {
-                it.date
-            }.reversed()
+            val scores = groupScores(habit.scores.getByInterval(oldest, today), bucketSize, firstWeekday)
 
             return ScoreCardState(
                 color = habit.color,
@@ -84,6 +73,14 @@ class ScoreCardPresenter(
                 theme = theme
             )
         }
+
+        /** Averages the scores in each bucket. The result starts with the newest bucket. */
+        fun groupScores(scores: List<Score>, bucketSize: Int, firstWeekday: Int): List<Score> =
+            scores.groupBy { score ->
+                truncateDate(getTruncateField(bucketSize), score.date, firstWeekday)
+            }.map { (date, group) ->
+                Score(date, group.map { it.value }.average())
+            }.sortedByDescending { it.date }
 
         private fun truncateDate(
             field: TruncateField,

@@ -27,6 +27,7 @@ import org.isoron.uhabits.R
 import org.isoron.uhabits.activities.about.AboutActivity
 import org.isoron.uhabits.activities.habits.edit.EditHabitActivity
 import org.isoron.uhabits.activities.habits.show.ShowHabitActivity
+import org.isoron.uhabits.activities.habits.willpower.WillpowerActivity
 import org.isoron.uhabits.activities.intro.IntroActivity
 import org.isoron.uhabits.activities.settings.SettingsActivity
 import org.isoron.uhabits.core.models.Habit
@@ -64,6 +65,8 @@ class IntentFactory() {
         Intent(context, ShowHabitActivity::class.java).apply {
             data = Uri.parse("content://org.isoron.uhabits/habit/$habitId")
         }
+
+    fun startWillpowerActivity(context: Context) = Intent(context, WillpowerActivity::class.java)
 
     fun viewFAQ(context: Context) =
         buildViewIntent(context.getString(R.string.helpURL))

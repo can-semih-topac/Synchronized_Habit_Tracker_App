@@ -240,4 +240,43 @@
     <string name="pref_midnight_delay_description">Wait until 3:00 AM to show a new day. Useful if you typically go to sleep after midnight. Requires app restart.</string>
     <string name="pref_animations_title">Disable animations</string>
     <string name="pref_animations_description">Disable confetti animation after adding a checkmark.</string>
+
+    <!-- Alışkanlık+ -->
+    <string name="willpower">Willpower</string>
+    <string name="willpower_with_score">Willpower %1$d</string>
+    <string name="willpower_explanation">This score is computed from all your habits, and cannot be edited.\n\n• Important habits and long streaks count more.\n• Days when you complete most or all of your habits earn a bonus.\n• Breaking a streak costs points: the longer the streak, the higher the cost.\n• Paused habits have no effect until you resume them.\n\nTotal is the number of days with at least 80% success. Streaks are made of these days.</string>
+    <string name="importance">Importance</string>
+    <string name="importance_change_title">Which days should change?</string>
+    <string name="importance_change_message">The new importance can apply from today, or to the whole history of the habit.</string>
+    <string name="importance_from_today">From today</string>
+    <string name="importance_all_history">Whole history</string>
+    <string name="pause_habit">Pause</string>
+    <string name="resume_habit">Resume</string>
+    <string name="pause_until_resumed">Until I resume it</string>
+    <string name="pause_one_week">For 1 week</string>
+    <string name="pause_two_weeks">For 2 weeks</string>
+    <string name="pause_pick_date">Pick the day to resume…</string>
+    <string name="pause_pick_date_title">Resume on</string>
+    <string name="check_updates">Check for updates</string>
+    <string name="update_available">New version available: %1$s</string>
+    <string name="update_install">Update</string>
+    <string name="update_downloading">Downloading: %1$d%%</string>
+    <string name="update_none">You have the latest version (%1$s)</string>
+    <string name="update_check_failed">Could not check for updates. Check your connection and try again.</string>
+    <string name="update_download_failed">Could not download the update. Check your connection and try again.</string>
+    <string-array name="importance_levels">
+        <item>1 – Very low</item>
+        <item>2 – Low</item>
+        <item>3 – Medium</item>
+        <item>4 – High</item>
+        <item>5 – Very high</item>
+    </string-array>
+    <plurals name="toast_habits_paused">
+        <item quantity="one">Habit paused</item>
+        <item quantity="other">Habits paused</item>
+    </plurals>
+    <plurals name="toast_habits_resumed">
+        <item quantity="one">Habit resumed</item>
+        <item quantity="other">Habits resumed</item>
+    </plurals>
 </resources>

@@ -72,7 +72,7 @@ data class Entry(
             return when (value) {
                 YES_AUTO -> YES_MANUAL
                 YES_MANUAL -> if (isSkipEnabled) SKIP else NO
-                SKIP -> NO
+                SKIP -> if (isSkipEnabled) NO else YES_MANUAL
                 NO -> if (areQuestionMarksEnabled) UNKNOWN else YES_MANUAL
                 UNKNOWN -> YES_MANUAL
                 else -> YES_MANUAL

@@ -40,6 +40,7 @@ import org.isoron.uhabits.core.models.memory.MemoryHabitList
 @Inject
 class SQLiteHabitList(private val modelFactory: ModelFactory) : HabitList() {
     private val repository: HabitRepository = (modelFactory as SQLModelFactory).habitRepository
+    private val extrasRepository = (modelFactory as SQLModelFactory).extrasRepository
     private val list: MemoryHabitList = MemoryHabitList()
     private var loaded = false
 
@@ -48,11 +49,13 @@ class SQLiteHabitList(private val modelFactory: ModelFactory) : HabitList() {
         loaded = true
         list.removeAll()
         val records = repository.findAll()
+        val extras = extrasRepository.findAll()
         var shouldRebuildOrder = false
         for ((expectedPosition, rec) in records.withIndex()) {
             if (rec.position != expectedPosition) shouldRebuildOrder = true
             val h = modelFactory.buildHabit()
             copyTo(rec, h)
+            extras[h.uuid]?.let { h.extras = it }
             (h.originalEntries as SQLiteEntryList).habitId = h.id
             list.add(h)
         }
@@ -67,6 +70,7 @@ class SQLiteHabitList(private val modelFactory: ModelFactory) : HabitList() {
         val data = copyFrom(habit)
         val id = repository.insert(data)
         habit.id = id
+        saveExtras(habit)
         (habit.originalEntries as SQLiteEntryList).habitId = id
         list.add(habit)
         observable.notifyListeners()
@@ -141,6 +145,7 @@ class SQLiteHabitList(private val modelFactory: ModelFactory) : HabitList() {
         list.remove(h)
         h.originalEntries.clear()
         repository.delete(h.id!!)
+        h.uuid?.let { extrasRepository.delete(it) }
         rebuildOrder()
         observable.notifyListeners()
     }
@@ -150,6 +155,7 @@ class SQLiteHabitList(private val modelFactory: ModelFactory) : HabitList() {
         list.removeAll()
         repository.execSQL("delete from habits")
         repository.execSQL("delete from repetitions")
+        extrasRepository.deleteAll()
         observable.notifyListeners()
     }
 
@@ -232,8 +238,13 @@ class SQLiteHabitList(private val modelFactory: ModelFactory) : HabitList() {
         for (h in habits) {
             val data = copyFrom(h)
             repository.update(data)
+            saveExtras(h)
         }
         observable.notifyListeners()
+    }
+
+    private fun saveExtras(habit: Habit) {
+        habit.uuid?.let { extrasRepository.save(it, habit.extras) }
     }
 
     override fun resort() {

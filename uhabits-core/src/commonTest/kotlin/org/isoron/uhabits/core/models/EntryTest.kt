@@ -46,7 +46,7 @@ class EntryTest {
             mapOf(
                 YES_AUTO to YES_MANUAL,
                 YES_MANUAL to NO,
-                SKIP to NO,
+                SKIP to YES_MANUAL,
                 NO to UNKNOWN,
                 UNKNOWN to YES_MANUAL
             ),
@@ -68,7 +68,7 @@ class EntryTest {
             mapOf(
                 YES_AUTO to YES_MANUAL,
                 YES_MANUAL to NO,
-                SKIP to NO,
+                SKIP to YES_MANUAL,
                 NO to YES_MANUAL,
                 UNKNOWN to YES_MANUAL
             ),

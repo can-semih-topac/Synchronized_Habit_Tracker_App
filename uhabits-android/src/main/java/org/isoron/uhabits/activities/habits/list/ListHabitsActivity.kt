@@ -35,6 +35,7 @@ import kotlinx.coroutines.Dispatchers
 import org.isoron.platform.time.LocalDate
 import org.isoron.uhabits.BaseExceptionHandler
 import org.isoron.uhabits.HabitsApplication
+import org.isoron.uhabits.R
 import org.isoron.uhabits.core.preferences.Preferences
 import org.isoron.uhabits.core.tasks.TaskRunner
 import org.isoron.uhabits.core.ui.ThemeSwitcher.Companion.THEME_DARK
@@ -111,6 +112,7 @@ class ListHabitsActivity : AppCompatActivity(), Preferences.Listener {
         screen.refresh()
         screen.onAttached()
         rootView.postInvalidate()
+        rootView.updateBanner.checkDaily()
         midnightTimer.onResume()
 
         if (appComponent.reminderScheduler.hasHabitsWithReminders()) {
@@ -158,6 +160,10 @@ class ListHabitsActivity : AppCompatActivity(), Preferences.Listener {
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         invalidateOptionsMenu()
+        if (item.itemId == R.id.actionCheckUpdates) {
+            rootView.updateBanner.checkNow()
+            return true
+        }
         return menu.onItemSelected(item)
     }
 

@@ -35,6 +35,7 @@ import androidx.fragment.app.DialogFragment
 import com.android.datetimepicker.time.RadialPickerLayout
 import com.android.datetimepicker.time.TimePickerDialog
 import org.isoron.platform.gui.toInt
+import org.isoron.platform.time.getToday
 import org.isoron.uhabits.HabitsApplication
 import org.isoron.uhabits.R
 import org.isoron.uhabits.activities.AndroidThemeSwitcher
@@ -47,6 +48,7 @@ import org.isoron.uhabits.core.commands.EditHabitCommand
 import org.isoron.uhabits.core.models.Frequency
 import org.isoron.uhabits.core.models.Habit
 import org.isoron.uhabits.core.models.HabitType
+import org.isoron.uhabits.core.models.Importance
 import org.isoron.uhabits.core.models.NumericalHabitType
 import org.isoron.uhabits.core.models.PaletteColor
 import org.isoron.uhabits.core.models.Reminder
@@ -86,6 +88,7 @@ class EditHabitActivity : AppCompatActivity() {
     var reminderMin = -1
     var reminderDays: WeekdayList = WeekdayList.EVERY_DAY
     var targetType = NumericalHabitType.AT_LEAST
+    var importance = Importance.DEFAULT
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
@@ -109,6 +112,7 @@ class EditHabitActivity : AppCompatActivity() {
             freqNum = habit.frequency.numerator
             freqDen = habit.frequency.denominator
             targetType = habit.targetType
+            importance = habit.extras.importance.on(getToday())
             habit.reminder?.let {
                 reminderHour = it.hour
                 reminderMin = it.minute
@@ -133,6 +137,7 @@ class EditHabitActivity : AppCompatActivity() {
             reminderHour = state.getInt("reminderHour")
             reminderMin = state.getInt("reminderMin")
             reminderDays = WeekdayList(state.getInt("reminderDays"))
+            importance = state.getInt("importance", importance)
         }
 
         updateColors()
@@ -212,6 +217,18 @@ class EditHabitActivity : AppCompatActivity() {
             builder.show()
         }
 
+        populateImportance()
+        binding.importancePicker.setOnClickListener {
+            AlertDialog.Builder(this)
+                .setTitle(R.string.importance)
+                .setItems(R.array.importance_levels) { _, which ->
+                    importance = which + Importance.MIN
+                    populateImportance()
+                }
+                .create()
+                .dismissCurrentAndShow()
+        }
+
         populateReminder()
         binding.reminderTimePicker.setOnClickListener {
             val currentHour = if (reminderHour >= 0) reminderHour else 8
@@ -253,7 +270,7 @@ class EditHabitActivity : AppCompatActivity() {
         }
 
         binding.buttonSave.setOnClickListener {
-            if (validate()) save()
+            if (validate()) chooseImportanceStart { save(it) }
         }
 
         for (fragment in supportFragmentManager.fragments) {
@@ -261,7 +278,34 @@ class EditHabitActivity : AppCompatActivity() {
         }
     }
 
-    private fun save() {
+    /**
+     * The first importance chosen for a habit applies to its whole history. For later changes, asks
+     * whether the past should also change.
+     */
+    private fun chooseImportanceStart(onChosen: (Importance) -> Unit) {
+        val habitList = (application as HabitsApplication).component.habitList
+        val current = habitList.getById(habitId)?.extras?.importance ?: Importance()
+        val today = getToday()
+        when {
+            importance == current.on(today) -> onChosen(current)
+            !current.isChosen -> onChosen(current.withValueForAllTime(importance))
+            else -> {
+                AlertDialog.Builder(this)
+                    .setTitle(R.string.importance_change_title)
+                    .setMessage(R.string.importance_change_message)
+                    .setPositiveButton(R.string.importance_from_today) { _, _ ->
+                        onChosen(current.withValueFrom(today, importance))
+                    }
+                    .setNegativeButton(R.string.importance_all_history) { _, _ ->
+                        onChosen(current.withValueForAllTime(importance))
+                    }
+                    .create()
+                    .dismissCurrentAndShow()
+            }
+        }
+    }
+
+    private fun save(newImportance: Importance) {
         val component = (application as HabitsApplication).component
         val habit = component.modelFactory.buildHabit()
 
@@ -289,6 +333,7 @@ class EditHabitActivity : AppCompatActivity() {
             habit.unit = binding.unitInput.text.trim().toString()
         }
         habit.type = habitType
+        habit.extras = habit.extras.copy(importance = newImportance)
 
         val command = if (habitId >= 0) {
             EditHabitCommand(
@@ -347,6 +392,11 @@ class EditHabitActivity : AppCompatActivity() {
         }
     }
 
+    private fun populateImportance() {
+        val levels = resources.getStringArray(R.array.importance_levels)
+        binding.importancePicker.text = levels[importance - Importance.MIN]
+    }
+
     private fun populateTargetType() {
         binding.targetTypePicker.text = when (targetType) {
             NumericalHabitType.AT_MOST -> getString(R.string.target_type_at_most)
@@ -380,6 +430,7 @@ class EditHabitActivity : AppCompatActivity() {
             putInt("reminderHour", reminderHour)
             putInt("reminderMin", reminderMin)
             putInt("reminderDays", reminderDays.toInteger())
+            putInt("importance", importance)
         }
     }
 }

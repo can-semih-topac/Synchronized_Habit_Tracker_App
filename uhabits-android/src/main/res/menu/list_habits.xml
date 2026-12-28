@@ -99,6 +99,12 @@
             app:showAsAction="never"/>
 
         <item
+            android:id="@+id/actionCheckUpdates"
+            android:orderInCategory="100"
+            android:title="@string/check_updates"
+            app:showAsAction="never"/>
+
+        <item
             android:id="@+id/actionFAQ"
             android:orderInCategory="100"
             android:title="@string/help"

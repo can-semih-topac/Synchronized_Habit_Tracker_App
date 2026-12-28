@@ -75,12 +75,16 @@ class ListHabitsSelectionMenu(
         val itemColor = menu.findItem(R.id.action_color)
         val itemArchive = menu.findItem(R.id.action_archive_habit)
         val itemUnarchive = menu.findItem(R.id.action_unarchive_habit)
+        val itemPause = menu.findItem(R.id.action_pause_habit)
+        val itemResume = menu.findItem(R.id.action_resume_habit)
         val itemNotify = menu.findItem(R.id.action_notify)
 
         itemColor.isVisible = true
         itemEdit.isVisible = behavior.canEdit()
         itemArchive.isVisible = behavior.canArchive()
         itemUnarchive.isVisible = behavior.canUnarchive()
+        itemPause.isVisible = behavior.canPause()
+        itemResume.isVisible = behavior.canResume()
         itemNotify.isVisible = prefs.isDeveloper
         activeActionMode?.title = listAdapter.selected.size.toString()
         return true
@@ -93,6 +97,16 @@ class ListHabitsSelectionMenu(
         when (item.itemId) {
             R.id.action_edit_habit -> {
                 behavior.onEditHabits()
+                return true
+            }
+
+            R.id.action_pause_habit -> {
+                behavior.onPauseHabits()
+                return true
+            }
+
+            R.id.action_resume_habit -> {
+                behavior.onResumeHabits()
                 return true
             }
 

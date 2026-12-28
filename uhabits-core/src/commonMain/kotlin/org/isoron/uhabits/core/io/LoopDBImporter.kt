@@ -34,6 +34,7 @@ import org.isoron.uhabits.core.commands.CommandRunner
 import org.isoron.uhabits.core.commands.CreateHabitCommand
 import org.isoron.uhabits.core.commands.EditHabitCommand
 import org.isoron.uhabits.core.database.HabitData
+import org.isoron.uhabits.core.database.HabitExtrasRepository
 import org.isoron.uhabits.core.models.Entry
 import org.isoron.uhabits.core.models.HabitList
 import org.isoron.uhabits.core.models.ModelFactory
@@ -82,6 +83,7 @@ class LoopDBImporter(
         }
 
         val habitDataList = loadHabits(db)
+        val extras = HabitExtrasRepository.readAll(db)
         for (habitData in habitDataList) {
             var habit = habitList.getByUUID(habitData.uuid)
 
@@ -89,10 +91,12 @@ class LoopDBImporter(
                 habit = modelFactory.buildHabit()
                 val imported = habitData.copy(id = null)
                 SQLiteHabitList.copyTo(imported, habit)
+                extras[habitData.uuid]?.let { habit.extras = it }
                 CreateHabitCommand(modelFactory, habitList, habit).run()
             } else {
                 val modified = modelFactory.buildHabit()
                 SQLiteHabitList.copyTo(habitData.copy(id = habit.id), modified)
+                modified.extras = extras[habitData.uuid] ?: habit.extras
                 EditHabitCommand(habitList, habit.id!!, modified).run()
             }
 

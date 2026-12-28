@@ -123,6 +123,25 @@ open class EntryList {
     }
 
     /**
+     * Marks as skipped the days in the given pauses, until [to], for which there is no data. Days
+     * before the oldest entry are left untouched.
+     */
+    @Synchronized
+    fun skipUnknownDays(pauses: List<Pause>, to: LocalDate) {
+        if (pauses.isEmpty()) return
+        val oldest = entriesByDate.keys.minOrNull() ?: return
+        for (pause in pauses) {
+            var current = maxOf(pause.start, oldest)
+            val end = minOf(pause.end ?: to, to)
+            while (current <= end) {
+                val entry = get(current)
+                if (entry.value == UNKNOWN) add(entry.copy(value = SKIP))
+                current = current.plus(1)
+            }
+        }
+    }
+
+    /**
      * Recomputes the completed flag of every entry based on the frequency and target of the
      * habit.
      *
@@ -185,12 +204,6 @@ open class EntryList {
         }
     }
 
-    private fun periodStart(date: LocalDate, firstWeekday: DayOfWeek, frequency: Frequency): LocalDate = when {
-        frequency.denominator <= 1 -> date
-        frequency.denominator <= 7 -> date.startOfWeek(firstWeekday)
-        else -> date.startOfMonth()
-    }
-
     private fun clampedValue(entry: Entry): Int {
         return if (entry.value == Entry.SKIP) 0 else max(0, entry.value)
     }
@@ -244,6 +257,15 @@ open class EntryList {
     }
 
     companion object {
+        /**
+         * First day of the period (day, week or month) in which a numerical habit is evaluated.
+         */
+        fun periodStart(date: LocalDate, firstWeekday: DayOfWeek, frequency: Frequency): LocalDate = when {
+            frequency.denominator <= 1 -> date
+            frequency.denominator <= 7 -> date.startOfWeek(firstWeekday)
+            else -> date.startOfMonth()
+        }
+
         /**
          * Converts a list of intervals into a list of entries. Entries that fall outside of any
          * interval receive value UNKNOWN. Entries that fall within an interval but do not appear

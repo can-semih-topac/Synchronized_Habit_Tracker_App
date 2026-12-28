@@ -40,6 +40,7 @@ data class Habit(
     var type: HabitType = HabitType.YES_NO,
     var unit: String = "",
     var uuid: String? = null,
+    var extras: HabitExtras = HabitExtras(),
     val computedEntries: EntryList,
     val originalEntries: EntryList,
     val scores: ScoreList,
@@ -80,6 +81,10 @@ data class Habit(
             isNumerical = isNumerical
         )
 
+        val today = getToday()
+        val to = today.plus(30)
+        computedEntries.skipUnknownDays(extras.pauses, to)
+
         computedEntries.recomputeCompletion(
             frequency = frequency,
             isNumerical = isNumerical,
@@ -87,8 +92,6 @@ data class Habit(
             targetValue = targetValue
         )
 
-        val today = getToday()
-        val to = today.plus(30)
         val entries = computedEntries.getKnown()
         var from = entries.lastOrNull()?.date ?: today
         if (from.isNewerThan(to)) from = to
@@ -109,7 +112,8 @@ data class Habit(
             to,
             isNumerical,
             targetValue,
-            targetType
+            targetType,
+            isIgnored = { extras.isPausedOn(it) && computedEntries.get(it).value == Entry.SKIP }
         )
     }
 
@@ -129,6 +133,7 @@ data class Habit(
         this.type = other.type
         this.unit = other.unit
         this.uuid = other.uuid
+        this.extras = other.extras
     }
 
     override fun equals(other: Any?): Boolean {
@@ -150,6 +155,7 @@ data class Habit(
         if (type != other.type) return false
         if (unit != other.unit) return false
         if (uuid != other.uuid) return false
+        if (extras != other.extras) return false
 
         return true
     }
@@ -170,6 +176,7 @@ data class Habit(
         result = 31 * result + type.value
         result = 31 * result + unit.hashCode()
         result = 31 * result + (uuid?.hashCode() ?: 0)
+        result = 31 * result + extras.hashCode()
         return result
     }
 }

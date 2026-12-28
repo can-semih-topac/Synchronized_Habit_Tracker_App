@@ -228,6 +228,21 @@
             </FrameLayout>
 
 
+            <!-- Importance -->
+            <FrameLayout style="@style/FormOuterBox">
+                <LinearLayout style="@style/FormInnerBox">
+                    <TextView
+                        style="@style/FormLabel"
+                        android:text="@string/importance" />
+
+                    <TextView
+                        style="@style/FormDropdown"
+                        android:id="@+id/importancePicker"
+                        android:text="" />
+                </LinearLayout>
+            </FrameLayout>
+
+
             <!-- Reminder -->
             <FrameLayout style="@style/FormOuterBox">
                 <LinearLayout style="@style/FormInnerBox">

@@ -131,6 +131,10 @@ open class NotificationTray(
                 systemTray.log("Habit ${habit.id} is archived. Skipping.")
                 return
             }
+            if (habit.extras.isPausedOn(date)) {
+                systemTray.log("Habit ${habit.id} is paused. Skipping.")
+                return
+            }
             if (!shouldShowReminderToday()) {
                 systemTray.log("Habit ${habit.id} not supposed to run today. Skipping.")
                 return
