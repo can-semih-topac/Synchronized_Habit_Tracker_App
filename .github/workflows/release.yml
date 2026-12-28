@@ -60,7 +60,9 @@ jobs:
           file="Aliskanlik-Plus-${TAG#v}.apk"
           cp "$APK" "$file"
           export GH_REPO="$GITHUB_REPOSITORY"
-          if gh release view "$TAG" > /dev/null 2>&1; then
+          if gh release view "$TAG" --json assets --jq '.assets[].name' 2> /dev/null | grep -qxF "$file"; then
+            echo "The release already has the APK"
+          elif gh release view "$TAG" > /dev/null 2>&1; then
             # The tag was created by publishing a release on the website, without a file
             gh release upload "$TAG" "$file"
           else
