@@ -18,6 +18,8 @@
  */
 package org.isoron.uhabits.sync
 
+import android.content.Intent
+import android.net.Uri
 import android.text.format.DateUtils
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts.StartIntentSenderForResult
@@ -39,6 +41,7 @@ import org.isoron.uhabits.R
 import org.isoron.uhabits.core.sync.HabitMatch
 import org.isoron.uhabits.utils.dismissCurrentAndShow
 import org.isoron.uhabits.utils.showMessage
+import org.isoron.uhabits.utils.startActivitySafely
 
 /**
  * Everything about synchronization that the user sees in the list of habits. Must be created
@@ -59,7 +62,8 @@ class SyncScreen(private val activity: AppCompatActivity) : SyncManager.Listener
                 connect()
             } catch (e: ApiException) {
                 val isCanceled = result.data == null || e.statusCode == CommonStatusCodes.CANCELED
-                if (!isCanceled) showFailure(e)
+                // Google does not always say whether it refused the account or the user gave up
+                if (isCanceled) showNotPublic() else showFailure(e)
             }
         }
 
@@ -254,8 +258,25 @@ class SyncScreen(private val activity: AppCompatActivity) : SyncManager.Listener
         }
     }
 
+    /** Google only accepts the developer's own account. */
+    private fun showNotPublic() {
+        AlertDialog.Builder(activity)
+            .setTitle(R.string.sync_not_public_title)
+            .setMessage(R.string.sync_not_public)
+            .setPositiveButton(android.R.string.ok, null)
+            .setNeutralButton(R.string.sync_contact) { _, _ -> contactDeveloper() }
+            .create()
+            .dismissCurrentAndShow()
+    }
+
+    private fun contactDeveloper() {
+        val uri = Uri.parse(activity.getString(R.string.sync_contact_uri))
+        activity.startActivitySafely(Intent(Intent.ACTION_VIEW, uri))
+    }
+
     private fun showFailure(e: Exception) {
-        val message = when (manager.statusOf(e)) {
+        val status = manager.statusOf(e)
+        val message = when (status) {
             SyncStatus.OFFLINE -> activity.getString(R.string.sync_connect_offline)
             SyncStatus.APP_UPDATE_REQUIRED -> activity.getString(R.string.sync_status_app_update)
             else -> activity.getString(R.string.sync_connect_failed, manager.lastError)
@@ -264,6 +285,11 @@ class SyncScreen(private val activity: AppCompatActivity) : SyncManager.Listener
             .setTitle(R.string.sync)
             .setMessage(message)
             .setPositiveButton(android.R.string.ok, null)
+            .apply {
+                if (status == SyncStatus.FAILED || status == SyncStatus.SIGN_IN_REQUIRED) {
+                    setNeutralButton(R.string.sync_contact) { _, _ -> contactDeveloper() }
+                }
+            }
             .create()
             .dismissCurrentAndShow()
     }

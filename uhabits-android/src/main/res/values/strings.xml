@@ -273,7 +273,7 @@
     <string name="sync_status_app_update">Update the app to sync</string>
     <string name="sync_status_failed">Could not sync</string>
     <string name="sync_offline_explanation">You are offline. Your changes will be sent when you are connected again.</string>
-    <string name="sync_introduction">Keeps your habits the same in all your devices. They are stored in a hidden folder of your Google Drive, which only this app can read.\n\nChoose the same Google account in every device. A backup of this device is saved before anything changes.</string>
+    <string name="sync_introduction">Keeps your habits the same in all your devices. They are stored in a hidden folder of your Google Drive, which only this app can read.\n\nChoose the same Google account in every device. A backup of this device is saved before anything changes.\n\nSync is not open to the public yet. To use it, you can contact the developer.</string>
     <string name="sync_connect">Sign in with Google</string>
     <string name="sync_now">Sync now</string>
     <string name="sync_turn_off">Turn off</string>
@@ -287,7 +287,11 @@
     <string name="sync_other_device">The other one</string>
     <string name="sync_enabled">Sync is on</string>
     <string name="sync_connect_offline">No connection. Check your internet connection and try again.</string>
-    <string name="sync_connect_failed">Could not connect to Google Drive.\n\n%1$s</string>
+    <string name="sync_connect_failed">Could not connect to Google Drive.\n\n%1$s\n\nSync is not open to the public yet. To use it, you can contact the developer.</string>
+    <string name="sync_not_public_title">Not signed in</string>
+    <string name="sync_not_public">Sync is not open to the public yet. To use it, you can contact the developer.</string>
+    <string name="sync_contact">Contact developer</string>
+    <string name="sync_contact_uri" translatable="false">https://github.com/can-semih-topac/Synchronized_Habit_Tracker_App/issues/new</string>
     <string-array name="importance_levels">
         <item>1 – Very low</item>
         <item>2 – Low</item>

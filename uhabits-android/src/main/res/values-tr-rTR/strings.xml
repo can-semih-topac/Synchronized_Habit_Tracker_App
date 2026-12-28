@@ -253,7 +253,7 @@
     <string name="sync_status_app_update">Eşitlemek için uygulamayı güncelle</string>
     <string name="sync_status_failed">Eşitlenemedi</string>
     <string name="sync_offline_explanation">İnternet bağlantısı yok. Değişikliklerin bağlantı gelince gönderilecek.</string>
-    <string name="sync_introduction">Alışkanlıklarını bütün cihazlarında aynı tutar. Verilerin Google Drive’ında yalnızca bu uygulamanın okuyabildiği gizli bir klasörde saklanır.\n\nHer cihazda aynı Google hesabını seç. Bir şey değişmeden önce bu cihazın yedeği alınır.</string>
+    <string name="sync_introduction">Alışkanlıklarını bütün cihazlarında aynı tutar. Verilerin Google Drive’ında yalnızca bu uygulamanın okuyabildiği gizli bir klasörde saklanır.\n\nHer cihazda aynı Google hesabını seç. Bir şey değişmeden önce bu cihazın yedeği alınır.\n\nSenkronizasyon şu an herkese açık değil. Kullanmak istersen geliştiriciyle iletişime geçebilirsin.</string>
     <string name="sync_connect">Google ile giriş yap</string>
     <string name="sync_now">Şimdi eşitle</string>
     <string name="sync_turn_off">Kapat</string>
@@ -267,7 +267,10 @@
     <string name="sync_other_device">Diğer cihaz</string>
     <string name="sync_enabled">Senkronizasyon açıldı</string>
     <string name="sync_connect_offline">Bağlantı kurulamadı. İnternet bağlantını kontrol edip tekrar dene.</string>
-    <string name="sync_connect_failed">Google Drive’a bağlanılamadı.\n\n%1$s</string>
+    <string name="sync_connect_failed">Google Drive’a bağlanılamadı.\n\n%1$s\n\nSenkronizasyon şu an herkese açık değil. Kullanmak istersen geliştiriciyle iletişime geçebilirsin.</string>
+    <string name="sync_not_public_title">Giriş yapılmadı</string>
+    <string name="sync_not_public">Senkronizasyon şu an herkese açık değil. Kullanmak istersen geliştiriciyle iletişime geçebilirsin.</string>
+    <string name="sync_contact">Geliştiriciye yaz</string>
     <string-array name="importance_levels">
         <item>1 – Çok düşük</item>
         <item>2 – Düşük</item>
