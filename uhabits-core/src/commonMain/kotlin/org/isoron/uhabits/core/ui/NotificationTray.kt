@@ -25,6 +25,8 @@ import org.isoron.uhabits.core.commands.Command
 import org.isoron.uhabits.core.commands.CommandRunner
 import org.isoron.uhabits.core.commands.CreateRepetitionCommand
 import org.isoron.uhabits.core.commands.DeleteHabitsCommand
+import org.isoron.uhabits.core.commands.SyncCommand
+import org.isoron.uhabits.core.models.Entry
 import org.isoron.uhabits.core.models.Habit
 import org.isoron.uhabits.core.models.NumericalHabitType
 import org.isoron.uhabits.core.preferences.Preferences
@@ -54,6 +56,12 @@ open class NotificationTray(
         if (command is DeleteHabitsCommand) {
             val (_, deleted) = command
             for (habit in deleted) cancel(habit)
+        }
+        if (command is SyncCommand) {
+            // The reminder may have been answered in another device
+            for ((habit, data) in active.toList()) {
+                if (habit.originalEntries.get(data.date).value != Entry.UNKNOWN) cancel(habit)
+            }
         }
     }
 

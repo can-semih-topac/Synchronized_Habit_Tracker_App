@@ -44,6 +44,7 @@ import org.isoron.uhabits.database.AutoBackup
 import org.isoron.uhabits.inject.HabitsActivityComponent
 import org.isoron.uhabits.inject.HabitsApplicationComponent
 import org.isoron.uhabits.inject.create
+import org.isoron.uhabits.sync.SyncScreen
 import org.isoron.uhabits.utils.applyRootViewInsets
 import org.isoron.uhabits.utils.dismissCurrentDialog
 import org.isoron.uhabits.utils.restartWithFade
@@ -71,6 +72,7 @@ class ListHabitsActivity : AppCompatActivity(), Preferences.Listener {
         }
 
     private lateinit var menu: ListHabitsMenu
+    private val syncScreen = SyncScreen(this)
 
     override fun onQuestionMarksChanged() {
         invalidateOptionsMenu()
@@ -99,9 +101,16 @@ class ListHabitsActivity : AppCompatActivity(), Preferences.Listener {
         component.listHabitsBehavior.onStartup()
         rootView.applyRootViewInsets()
         setContentView(rootView)
+        syncScreen.onCreate(appComponent.syncManager, rootView.tbar, rootView.refreshLayout)
+    }
+
+    override fun onDestroy() {
+        syncScreen.onDestroy()
+        super.onDestroy()
     }
 
     override fun onPause() {
+        syncScreen.onPause()
         midnightTimer.onPause()
         screen.onDetached()
         dismissCurrentDialog()
@@ -113,6 +122,7 @@ class ListHabitsActivity : AppCompatActivity(), Preferences.Listener {
         screen.onAttached()
         rootView.postInvalidate()
         rootView.updateBanner.checkDaily()
+        syncScreen.onResume()
         midnightTimer.onResume()
 
         if (appComponent.reminderScheduler.hasHabitsWithReminders()) {
@@ -162,6 +172,10 @@ class ListHabitsActivity : AppCompatActivity(), Preferences.Listener {
         invalidateOptionsMenu()
         if (item.itemId == R.id.actionCheckUpdates) {
             rootView.updateBanner.checkNow()
+            return true
+        }
+        if (item.itemId == R.id.actionSync) {
+            syncScreen.showDialog()
             return true
         }
         return menu.onItemSelected(item)

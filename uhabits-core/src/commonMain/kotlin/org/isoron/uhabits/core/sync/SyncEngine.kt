@@ -23,7 +23,7 @@ import org.isoron.platform.io.query
 import org.isoron.platform.io.run
 import org.isoron.platform.io.transaction
 import org.isoron.platform.time.LocalDate
-import org.isoron.uhabits.core.models.Habit
+import org.isoron.uhabits.core.commands.CommandRunner
 import org.isoron.uhabits.core.models.HabitList
 import org.isoron.uhabits.core.models.sqlite.SQLModelFactory
 
@@ -35,6 +35,8 @@ data class HabitMatch(val name: String, val localUuid: String, val remoteUuid: S
  *
  * Changes are found by comparing the habits with the registers written previously. This way,
  * nothing is missed, no matter which part of the app made the change.
+ *
+ * No commands may run while a method of this class does. See [CommandRunner.runExclusively].
  */
 class SyncEngine(
     private val modelFactory: SQLModelFactory,
@@ -55,6 +57,12 @@ class SyncEngine(
             "CREATE TABLE IF NOT EXISTS SyncRegisters (key TEXT PRIMARY KEY, value TEXT, " +
                 "time INTEGER NOT NULL, device TEXT NOT NULL)"
         )
+        loadRegisters()
+    }
+
+    private fun loadRegisters() {
+        registers.clear()
+        isJoined = false
         db.query("SELECT key, value, time, device FROM SyncRegisters") {
             val key = it.getText(0)
             if (key == JOINED_KEY) {
@@ -63,7 +71,15 @@ class SyncEngine(
                 registers[key] = Register(it.getTextOrNull(1), it.getLong(2), it.getText(3))
             }
         }
-        lastTime = registers.values.maxOfOrNull { it.time } ?: 0L
+        lastTime = maxOf(lastTime, registers.values.maxOfOrNull { it.time } ?: 0L)
+    }
+
+    private fun <T> transaction(block: () -> T): T = try {
+        db.transaction(block)
+    } catch (e: Throwable) {
+        // The registers in memory must be the same as the ones in the database
+        loadRegisters()
+        throw e
     }
 
     @Synchronized
@@ -98,7 +114,7 @@ class SyncEngine(
             changes[SyncKeys.ORDER] = Register(order.joinToString(","), time, device)
         }
         if (changes.isEmpty()) return
-        db.transaction { store(changes) }
+        transaction { store(changes) }
     }
 
     /**
@@ -116,9 +132,9 @@ class SyncEngine(
         }
         discardDeleted(changes)
         if (changes.isEmpty()) return false
-        return db.transaction {
+        return transaction {
             store(changes)
-            applyToHabits()
+            applyToHabits(changes.keys)
         }
     }
 
@@ -161,7 +177,7 @@ class SyncEngine(
      */
     @Synchronized
     fun join(remote: Map<String, Register>, matches: List<HabitMatch>, preferLocal: Boolean) {
-        db.transaction {
+        transaction {
             for (match in matches) {
                 val habit = habitList.getByUUID(match.localUuid) ?: continue
                 modelFactory.extrasRepository.delete(match.localUuid)
@@ -187,17 +203,9 @@ class SyncEngine(
             discardDeleted(changes)
             store(changes)
             store(mapOf(JOINED_KEY to Register("1", 0, device)))
-            applyToHabits()
+            applyToHabits(registers.keys)
         }
         isJoined = true
-    }
-
-    /** Forgets everything about the other devices. The habits are not modified. */
-    @Synchronized
-    fun leave() {
-        db.run("DELETE FROM SyncRegisters")
-        registers.clear()
-        isJoined = false
     }
 
     private fun nextTime(): Long {
@@ -246,8 +254,8 @@ class SyncEngine(
         delete.finalize()
     }
 
-    /** Modifies the habits so that they match the registers. Returns true if something changed. */
-    private fun applyToHabits(): Boolean {
+    /** Modifies the habits so that they match the given registers. Returns true if something changed. */
+    private fun applyToHabits(keys: Set<String>): Boolean {
         val current = takeSnapshot(habitList)
         val alive = aliveHabits(registers)
         var hasChanged = false
@@ -259,22 +267,23 @@ class SyncEngine(
         }
 
         val differences = HashMap<String, MutableList<String>>()
-        for ((key, register) in registers) {
+        for (key in keys) {
+            val register = registers[key] ?: continue
             if (current[key] == register.value) continue
             val uuid = SyncKeys.uuidOf(key) ?: continue
             if (uuid in alive) differences.getOrPut(uuid) { mutableListOf() }.add(key)
         }
-        for ((uuid, keys) in differences) {
+        for ((uuid, differentKeys) in differences) {
             hasChanged = true
             val existing = habitList.getByUUID(uuid)
             val habit = existing ?: modelFactory.buildHabit().also { it.uuid = uuid }
-            for (key in keys) {
+            for (key in differentKeys) {
                 if (!key.startsWith(SyncKeys.HABIT_PREFIX)) continue
                 val field = HabitField.byKey[SyncKeys.suffixOf(key)] ?: continue
                 field.write(habit, registers.getValue(key).value ?: continue)
             }
             if (existing == null) habitList.add(habit) else habitList.update(habit)
-            for (key in keys) {
+            for (key in differentKeys) {
                 if (!key.startsWith(SyncKeys.ENTRY_PREFIX)) continue
                 val date = LocalDate(SyncKeys.suffixOf(key)!!.toInt())
                 habit.originalEntries.add(entryFromSyncValue(date, registers.getValue(key).value))

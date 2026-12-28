@@ -265,6 +265,29 @@
     <string name="update_none">You have the latest version (%1$s)</string>
     <string name="update_check_failed">Could not check for updates. Check your connection and try again.</string>
     <string name="update_download_failed">Could not download the update. Check your connection and try again.</string>
+    <string name="sync">Sync</string>
+    <string name="sync_status_syncing">Updating…</string>
+    <string name="sync_status_up_to_date">Up to date</string>
+    <string name="sync_status_offline">Offline</string>
+    <string name="sync_status_sign_in">Sign in to sync</string>
+    <string name="sync_status_app_update">Update the app to sync</string>
+    <string name="sync_status_failed">Could not sync</string>
+    <string name="sync_offline_explanation">You are offline. Your changes will be sent when you are connected again.</string>
+    <string name="sync_introduction">Keeps your habits the same in all your devices. They are stored in a hidden folder of your Google Drive, which only this app can read.\n\nChoose the same Google account in every device. A backup of this device is saved before anything changes.</string>
+    <string name="sync_connect">Sign in with Google</string>
+    <string name="sync_now">Sync now</string>
+    <string name="sync_turn_off">Turn off</string>
+    <string name="sync_turn_off_question">Turn off sync?</string>
+    <string name="sync_turn_off_explanation">Nothing is deleted. This device will no longer send or receive changes until you turn it on again.</string>
+    <string name="sync_last_time">Last synced: %1$s</string>
+    <string name="sync_matches_title">Combine these habits? They exist in both devices.</string>
+    <string name="sync_continue">Continue</string>
+    <string name="sync_conflicts_title">Which device is right?</string>
+    <string name="sync_this_device">This device</string>
+    <string name="sync_other_device">The other one</string>
+    <string name="sync_enabled">Sync is on</string>
+    <string name="sync_connect_offline">No connection. Check your internet connection and try again.</string>
+    <string name="sync_connect_failed">Could not connect to Google Drive.\n\n%1$s</string>
     <string-array name="importance_levels">
         <item>1 – Very low</item>
         <item>2 – Low</item>
@@ -279,5 +302,9 @@
     <plurals name="toast_habits_resumed">
         <item quantity="one">Habit resumed</item>
         <item quantity="other">Habits resumed</item>
+    </plurals>
+    <plurals name="sync_conflicts_message">
+        <item quantity="one">%1$d day has different records in your devices. Which one should be kept? All other days are combined.</item>
+        <item quantity="other">%1$d days have different records in your devices. Which ones should be kept? All other days are combined.</item>
     </plurals>
 </resources>

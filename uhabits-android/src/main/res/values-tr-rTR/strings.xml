@@ -245,6 +245,29 @@
     <string name="update_none">Uygulama güncel (%1$s)</string>
     <string name="update_check_failed">Güncelleme denetlenemedi. İnternet bağlantını kontrol edip tekrar dene.</string>
     <string name="update_download_failed">Güncelleme indirilemedi. İnternet bağlantını kontrol edip tekrar dene.</string>
+    <string name="sync">Senkronizasyon</string>
+    <string name="sync_status_syncing">Güncelleniyor…</string>
+    <string name="sync_status_up_to_date">Güncel</string>
+    <string name="sync_status_offline">Çevrimdışı</string>
+    <string name="sync_status_sign_in">Eşitlemek için giriş yap</string>
+    <string name="sync_status_app_update">Eşitlemek için uygulamayı güncelle</string>
+    <string name="sync_status_failed">Eşitlenemedi</string>
+    <string name="sync_offline_explanation">İnternet bağlantısı yok. Değişikliklerin bağlantı gelince gönderilecek.</string>
+    <string name="sync_introduction">Alışkanlıklarını bütün cihazlarında aynı tutar. Verilerin Google Drive’ında yalnızca bu uygulamanın okuyabildiği gizli bir klasörde saklanır.\n\nHer cihazda aynı Google hesabını seç. Bir şey değişmeden önce bu cihazın yedeği alınır.</string>
+    <string name="sync_connect">Google ile giriş yap</string>
+    <string name="sync_now">Şimdi eşitle</string>
+    <string name="sync_turn_off">Kapat</string>
+    <string name="sync_turn_off_question">Senkronizasyon kapatılsın mı?</string>
+    <string name="sync_turn_off_explanation">Hiçbir şey silinmez. Yeniden açana kadar bu cihaz değişiklik göndermez ve almaz.</string>
+    <string name="sync_last_time">Son eşitleme: %1$s</string>
+    <string name="sync_matches_title">Bu alışkanlıklar iki cihazda da var. Birleştirilsin mi?</string>
+    <string name="sync_continue">Devam et</string>
+    <string name="sync_conflicts_title">Hangi cihaz doğru?</string>
+    <string name="sync_this_device">Bu cihaz</string>
+    <string name="sync_other_device">Diğer cihaz</string>
+    <string name="sync_enabled">Senkronizasyon açıldı</string>
+    <string name="sync_connect_offline">Bağlantı kurulamadı. İnternet bağlantını kontrol edip tekrar dene.</string>
+    <string name="sync_connect_failed">Google Drive’a bağlanılamadı.\n\n%1$s</string>
     <string-array name="importance_levels">
         <item>1 – Çok düşük</item>
         <item>2 – Düşük</item>
@@ -266,4 +289,8 @@
     <string name="skip_day">Atla</string>
     <string name="pref_animations_title">Animasyonları kapat</string>
     <string name="pref_animations_description">İşaret ekledikten sonraki konfeti animasyonunu kapatır.</string>
+    <plurals name="sync_conflicts_message">
+        <item quantity="one">%1$d günün kaydı cihazlarında farklı. Hangisi kalsın? Diğer bütün günler birleştirilir.</item>
+        <item quantity="other">%1$d günün kaydı cihazlarında farklı. Hangisi kalsın? Diğer bütün günler birleştirilir.</item>
+    </plurals>
 </resources>

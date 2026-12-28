@@ -51,8 +51,8 @@ android {
     }
 
     defaultConfig {
-        versionCode = 3
-        versionName = "0.2.1"
+        versionCode = 4
+        versionName = "0.3.0"
         minSdk = 28
         targetSdk = 36
         applicationId = "com.cantopac.aliskanlikplus"
@@ -125,6 +125,8 @@ dependencies {
     implementation(libs.documentfile)
     implementation(libs.opencsv)
     implementation(libs.konfetti.xml)
+    implementation(libs.play.services.auth)
+    implementation(libs.swiperefreshlayout)
     implementation(project(":uhabits-core"))
     ksp(libs.kotlin.inject.compiler)
 

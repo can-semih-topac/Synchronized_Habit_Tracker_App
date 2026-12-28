@@ -23,6 +23,7 @@ import android.content.Context
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.widget.FrameLayout
 import android.widget.RelativeLayout
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import me.tatarka.inject.annotations.Inject
 import nl.dionsegijn.konfetti.xml.KonfettiView
 import org.isoron.uhabits.R
@@ -75,6 +76,9 @@ class ListHabitsRootView(
 ) : FrameLayout(context), ModelObservable.Listener {
 
     val listView: HabitCardListView = habitCardListViewFactory.create()
+    val refreshLayout = SwipeRefreshLayout(context).apply {
+        addView(listView, MATCH_PARENT, MATCH_PARENT)
+    }
     val llEmpty = EmptyListView(context)
     val tbar = buildToolbar()
     val konfettiView = KonfettiView(context).apply {
@@ -98,7 +102,7 @@ class ListHabitsRootView(
             addBelow(updateBanner, tbar)
             addBelow(header, updateBanner)
             addBelow(willpowerRow, header)
-            addBelow(listView, willpowerRow, height = MATCH_PARENT)
+            addBelow(refreshLayout, willpowerRow, height = MATCH_PARENT)
             addBelow(llEmpty, willpowerRow, height = MATCH_PARENT)
             addBelow(progressBar, header) {
                 it.topMargin = dp(-6.0f).toInt()
